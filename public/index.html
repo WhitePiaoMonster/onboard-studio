@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="Onboard Studio：本地离线的新员工入职助手演示。合成数据，非真实身份认证。">
+  <title>Onboard Studio · 本地入职助手</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">跳到主要内容</a>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">OS</span>
+        <span class="brand-copy">
+          <strong>Onboard Studio</strong>
+          <small>入职 Agent 工作台</small>
+        </span>
+      </div>
+
+      <nav class="primary-nav" aria-label="产品功能">
+        <button class="nav-item" type="button" data-route="workbench">
+          <span class="nav-glyph" aria-hidden="true">AI</span>
+          <span>Agent 工作台</span>
+        </button>
+        <button class="nav-item" type="button" data-route="plan">
+          <span class="nav-glyph" aria-hidden="true">01</span>
+          <span>我的入职计划</span>
+        </button>
+        <button class="nav-item" type="button" data-route="capabilities">
+          <span class="nav-glyph" aria-hidden="true">{ }</span>
+          <span>能力配置</span>
+        </button>
+        <button class="nav-item" type="button" data-route="logs">
+          <span class="nav-glyph" aria-hidden="true">LOG</span>
+          <span>执行日志</span>
+        </button>
+        <button class="nav-item" type="button" data-route="about">
+          <span class="nav-glyph" aria-hidden="true">i</span>
+          <span>作品说明</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="local-note">
+          <span class="status-dot" aria-hidden="true"></span>
+          <div>
+            <strong>LOCAL FIRST</strong>
+            <span id="sidebar-mode">等待本地服务</span>
+          </div>
+        </div>
+        <p class="sidebar-fineprint">制度事实来自本地脱敏库。演示数据均为合成数据，不用于真实人事办理。</p>
+      </div>
+    </aside>
+
+    <button class="nav-scrim" id="nav-scrim" type="button" aria-label="关闭导航" tabindex="-1"></button>
+
+    <div class="app-main">
+      <header class="topbar">
+        <div class="topbar-start">
+          <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="sidebar" aria-label="打开导航">
+            <span class="burger" aria-hidden="true"></span>
+          </button>
+          <div class="page-context">
+            <span class="eyebrow" id="page-eyebrow">ONBOARD STUDIO / LOCAL DEMO</span>
+            <strong id="page-title">Agent 工作台</strong>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="status-chip" id="offline-chip" title="本地服务状态">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="offline-text">连接中</span>
+          </span>
+          <span class="demo-chip" id="synthetic-chip" title="页面仅展示合成演示数据">
+            合成数据 · 仅演示
+          </span>
+          <label class="employee-field" for="employee-select">
+            <span class="employee-label">演示员工</span>
+            <select id="employee-select" aria-label="演示员工" disabled>
+              <option>正在加载…</option>
+            </select>
+          </label>
+        </div>
+      </header>
+
+      <div class="connection-banner" id="connection-banner" role="status" hidden></div>
+
+      <main id="main-content" tabindex="-1">
+        <section class="boot-view" id="boot-view" aria-labelledby="boot-title">
+          <div class="boot-card">
+            <span class="boot-spinner" aria-hidden="true"></span>
+            <p class="eyebrow">LOCAL SERVICE CHECK</p>
+            <h1 id="boot-title">正在连接本地服务</h1>
+            <p id="boot-message">检查本地 API、加载合成员工与制度摘要。请稍候。</p>
+            <div id="boot-actions" class="boot-actions"></div>
+          </div>
+        </section>
+
+        <div id="app-view" hidden>
+          <section class="view" id="view-workbench" aria-labelledby="workbench-title">
+            <div class="view-heading">
+              <div>
+                <p class="eyebrow">AGENT WORKBENCH</p>
+                <h1 id="workbench-title">你好，<span id="welcome-name">同事</span></h1>
+                <p class="lede" id="welcome-context">正在读取员工上下文…</p>
+              </div>
+              <div class="heading-meta" aria-label="制度库摘要">
+                <span>本地制度库</span>
+                <strong id="policy-summary-line">—</strong>
+              </div>
+            </div>
+
+            <div class="quick-row" aria-labelledby="quick-title">
+              <div class="quick-label">
+                <span id="quick-title">常用问题</span>
+                <small>选择后直接提问</small>
+              </div>
+              <div class="quick-questions" id="quick-questions"></div>
+            </div>
+
+            <div class="workbench-grid">
+              <section class="panel chat-panel" aria-labelledby="chat-title">
+                <header class="panel-head">
+                  <div>
+                    <p class="panel-kicker">CONVERSATION</p>
+                    <h2 id="chat-title">问入职助手</h2>
+                  </div>
+                  <span class="mode-badge" id="chat-mode">本地规则</span>
+                </header>
+
+                <div class="chat-log" id="chat-log" role="log" aria-live="polite" aria-relevant="additions text"></div>
+
+                <form class="composer" id="chat-form">
+                  <label class="sr-only" for="chat-input">输入你的入职问题</label>
+                  <textarea id="chat-input" name="question" rows="3" maxlength="2000" placeholder="例如：年假怎么申请？安全培训有什么要求？" aria-describedby="composer-hint char-count" disabled></textarea>
+                  <div class="composer-foot">
+                    <span class="composer-hint" id="composer-hint">Enter 发送 · Shift + Enter 换行 · 仅基于本地制度与任务事实</span>
+                    <span class="char-count" id="char-count">0 / 2000</span>
+                    <button class="button primary" id="send-button" type="submit" disabled>发送</button>
+                  </div>
+                </form>
+              </section>
+
+              <aside class="panel execution-panel" aria-labelledby="execution-title">
+                <header class="panel-head">
+                  <div>
+                    <p class="panel-kicker">TRACE</p>
+                    <h2 id="execution-title">执行追踪</h2>
+                  </div>
+                  <span class="trace-state" id="trace-state">待提问</span>
+                </header>
+                <div id="execution-content" class="execution-content"></div>
+              </aside>
+            </div>
+          </section>
+
+          <section class="view" id="view-plan" aria-labelledby="plan-title" hidden>
+            <div class="view-heading">
+              <div>
+                <p class="eyebrow">ONBOARDING PLAN</p>
+                <h1 id="plan-title">我的入职计划</h1>
+                <p class="lede">任务状态、依赖与完成度来自当前员工接口，不使用前端预置进度。</p>
+              </div>
+              <button class="button ghost" id="plan-refresh" type="button">刷新计划</button>
+            </div>
+            <div id="plan-progress" class="progress-strip" aria-live="polite"></div>
+            <div id="plan-content" class="plan-content"></div>
+          </section>
+
+          <section class="view" id="view-capabilities" aria-labelledby="capabilities-title" hidden>
+            <div class="view-heading">
+              <div>
+                <p class="eyebrow">CAPABILITY LAB</p>
+                <h1 id="capabilities-title">能力配置</h1>
+                <p class="lede">查看 Skill / Tool 状态，调整提示词与模型参数，并用真实接口测试单个 Skill。</p>
+              </div>
+              <button class="button ghost" id="cap-refresh" type="button">重新加载</button>
+            </div>
+            <div class="capability-note" id="capability-note"></div>
+            <div class="tabs" role="tablist" aria-label="能力类型">
+              <button class="tab" id="tab-skills" type="button" role="tab" aria-selected="true" aria-controls="cap-panel" data-tab="skills">Skills</button>
+              <button class="tab" id="tab-tools" type="button" role="tab" aria-selected="false" aria-controls="cap-panel" data-tab="tools" tabindex="-1">Tools</button>
+            </div>
+            <div id="cap-panel" class="cap-panel" role="tabpanel" aria-labelledby="tab-skills" tabindex="0"></div>
+          </section>
+
+          <section class="view" id="view-logs" aria-labelledby="logs-title" hidden>
+            <div class="view-heading">
+              <div>
+                <p class="eyebrow">AUDIT TRAIL</p>
+                <h1 id="logs-title">执行日志</h1>
+                <p class="lede">回看每次回答沿用的计划、步骤输入输出、引用与风险审核结果。</p>
+              </div>
+              <button class="button ghost" id="logs-refresh" type="button">刷新日志</button>
+            </div>
+            <div class="logs-layout" id="logs-layout"></div>
+          </section>
+
+          <section class="view about-view" id="view-about" aria-labelledby="about-title" hidden>
+            <div class="view-heading">
+              <div>
+                <p class="eyebrow">CASE STUDY</p>
+                <h1 id="about-title">把“问答”做成可审计的入职流程</h1>
+                <p class="lede">Onboard Studio 是一个本地优先、事实与生成分离的新员工入职 Agent 演示。</p>
+              </div>
+              <span class="case-stamp">BUILT FOR<br>LOCAL DEMO</span>
+            </div>
+
+            <div class="about-stats" id="about-stats" aria-label="本地数据规模"></div>
+
+            <div class="story-grid">
+              <article class="story-step">
+                <span class="story-index">01</span>
+                <h2>问题：信息散落，流程不可见</h2>
+                <p>新员工既要知道“我该做什么”，也要知道“依据是什么、卡在哪”。纯聊天容易给出无法回查的答案，传统清单又解释不了制度与依赖。</p>
+              </article>
+              <article class="story-step">
+                <span class="story-index">02</span>
+                <h2>从 Coze 到本地 Plan + Skill</h2>
+                <p>把早期 Coze 原型拆成可审计的本地 Agent：Planner 负责依赖计划，Skill 负责理解、决策与表达，Tool 只提供员工、任务、联系人、制度、培训与状态事实。回答和执行链路同时保留。</p>
+              </article>
+              <article class="story-step">
+                <span class="story-index">03</span>
+                <h2>数据底座，不做泛化演示</h2>
+                <p id="about-data-copy">本地制度库统计来自服务端 bootstrap。每个回答需要可回查引用；任务展示真实依赖与 HR 待确认状态，而不是装饰性进度。</p>
+              </article>
+              <article class="story-step">
+                <span class="story-index">04</span>
+                <h2>边界与演示说明</h2>
+                <p>员工与联系人均为合成数据，切换员工不是身份认证。系统不写真实 OA，不产生电子签章、开通或通知。离线规则模式不调用外部模型，也不把规则输出伪装成 LLM。</p>
+              </article>
+            </div>
+
+            <section class="about-boundary" aria-labelledby="boundary-title">
+              <div>
+                <p class="panel-kicker">SCOPE & GUARDRAILS</p>
+                <h2 id="boundary-title">明确不做什么</h2>
+              </div>
+              <ul class="boundary-list">
+                <li><strong>不伪造执行</strong><span>页面不生成占位步骤、假进度或假成功；接口失败时展示错误并保留重试。</span></li>
+                <li><strong>不越权办理</strong><span>不查询跨员工隐私，不声称已完成真实签署、开通、预约或通知。</span></li>
+                <li><strong>不混用模式</strong><span>离线规则模式如实标注；Prompt 编辑仅在在线适配器接入后参与生成。</span></li>
+              </ul>
+            </section>
+          </section>
+        </div>
+      </main>
+
+      <footer class="app-footer">
+        <span>Onboard Studio · 本地企业入职助手</span>
+        <span id="footer-mode">规则模式 · 合成数据</span>
+      </footer>
+    </div>
+  </div>
+
+  <dialog class="task-dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+    <div class="dialog-head">
+      <div>
+        <p class="panel-kicker" id="task-dialog-kicker">TASK DETAIL</p>
+        <h2 id="task-dialog-title">任务详情</h2>
+        <div class="dialog-meta" id="task-dialog-meta"></div>
+      </div>
+      <button class="icon-button" id="task-dialog-close" type="button" aria-label="关闭任务详情">×</button>
+    </div>
+    <div class="dialog-body" id="task-dialog-body"></div>
+    <div class="dialog-actions" id="task-dialog-actions"></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <noscript>
+    <p class="noscript">Onboard Studio 需要启用 JavaScript 才能连接本地服务。</p>
+  </noscript>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

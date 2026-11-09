@@ -1,0 +1,375 @@
+import { redactString } from './util/redact.mjs';
+import { codePointLength, takeCodePoints, uniqueStrings } from './util/text.mjs';
+
+const PHONE_OR_ID = /(?<!\d)1[3-9]\d{9}(?!\d)|(?<!\d)\d{17}[\dXx](?!\d)/u;
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/u;
+const COMMITMENT =
+  /已(?:经)?(?:为|帮|替)?(?:您|你)?(?:成功)?(?:开通|办理|通知|发送|预约|签署|注销|重置)/gu;
+const INTERNAL_PATH = /[A-Za-z]:\\[^\s，。；、）)]+|\/(?:app|data|config|tests|公司制度)\/[^\s，。；、）)]+/u;
+const REFUSAL_MARKERS = ['制度库暂未覆盖', '我不能提供', '不具备真实', '已转人工', '无法代为'];
+
+function coverageFrom(citations, fallback = 0.7) {
+  return {
+    score: citations.length > 0 ? fallback : 0,
+    level: citations.length > 0 ? 'medium' : 'none',
+    covered: citations.length > 0,
+    citation_count: citations.length
+  };
+}
+
+function taskCitations(context, tasks) {
+  const refs = uniqueStrings(tasks.flatMap((task) => task.section_refs ?? [])).slice(0, 4);
+  return context.citationFor(refs);
+}
+
+function structureSkill(input, context) {
+  const classification = context.classification;
+  const missing = [];
+  if (classification.needsClarification) missing.push('问题主题或具体对象');
+  if (classification.capability) missing.push('要办理的系统、对象或事项');
+  if (classification.privacy) missing.push('无权查询其他员工信息');
+  return {
+    intent: classification.primary,
+    topics: classification.topics,
+    compound: classification.compound,
+    privacy: classification.privacy,
+    capability: classification.capability,
+    needs_clarification: classification.needsClarification,
+    missing_info: uniqueStrings(missing),
+    employee_context: {
+      employee_id: context.employee.employee_id,
+      department: context.employee.department,
+      stage: context.employee.stage
+    },
+    question: input.question
+  };
+}
+
+function taskDecisionSkill() {
+  const listed = this.toolOutputs['tool-tasks'] ?? { tasks: [], progress: {} };
+  const tasks = listed.tasks ?? [];
+  const progress = listed.progress ?? {};
+  const next = tasks.filter((task) => task.status === 'available').slice(0, 3);
+  const pending = tasks.filter((task) => task.status === 'pending_hr_confirmation');
+  const rejected = tasks.filter((task) => task.status === 'rejected');
+  const locked = tasks.filter((task) => task.status === 'locked');
+  const overdue = tasks.filter((task) => task.overdue);
+  const lines = [
+    `${this.employee.name}，当前入职进度 ${progress.completed ?? 0}/${progress.total ?? 0}（${progress.percent ?? 0}%）。`
+  ];
+  const trainingOutput = this.toolOutputs['tool-training'];
+  if (this.classification.topicIds.includes('training') && Array.isArray(trainingOutput?.trainings)) {
+    const trainings = trainingOutput.trainings
+      .slice(0, 4)
+      .map((training) => `${training.title}（${training.format}，${training.duration_minutes} 分钟）`);
+    if (trainings.length > 0) lines.push(`培训安排：${trainings.join('；')}。`);
+  }
+  if (next.length > 0) {
+    lines.push(
+      `下一步可执行：${next
+        .map((task) => `${task.title}（${task.due_date} 前）`)
+        .join('；')}。`
+    );
+  } else {
+    lines.push('当前没有可立即提交的任务，请先完成依赖任务或等待系统状态更新。');
+  }
+  if (pending.length > 0) {
+    lines.push(`待 HR 确认：${pending.map((task) => task.title).join('、')}；确认前不视为已完成。`);
+  }
+  if (rejected.length > 0) {
+    lines.push(`需重新处理：${rejected.map((task) => task.title).join('、')}。`);
+  }
+  if (locked.length > 0) {
+    lines.push(`受依赖阻塞：${locked.slice(0, 4).map((task) => task.title).join('、')}。`);
+  }
+  if (overdue.length > 0) lines.push(`已逾期 ${overdue.length} 项，请优先处理。`);
+  lines.push('以上来自本地演示任务状态；系统不会自动通知、开通或办理真实业务。');
+  const citations = taskCitations(this, [...next, ...pending, ...rejected]);
+  return { answer: lines.join('\n'), citations, coverage: coverageFrom(citations), requiresCitation: false };
+}
+
+function processSkill() {
+  const listed = this.toolOutputs['tool-tasks'] ?? { tasks: [], progress: {} };
+  const tasks = listed.tasks ?? [];
+  const phases = this.plan.phases ?? [];
+  const phase = phases.find((item) => item.phase === this.employee.stage);
+  const byPhase = phases.map((item) => {
+    const phaseTasks = tasks.filter((task) => task.phase === item.phase);
+    return `${item.name}：${phaseTasks.filter((task) => task.status === 'completed').length}/${phaseTasks.length} 项完成`;
+  });
+  const lines = [
+    `${this.employee.name} 当前处于${phase?.name ?? this.employee.stage}。入职流程按阶段推进：`,
+    ...byPhase,
+    '任务需先完成依赖项，再提交本人确认、培训或测验；合规签收还需要 HR 人工确认。',
+    '这是本地演示流程，不会自动发起真实审批、签章或通知。'
+  ];
+  const citations = taskCitations(this, tasks);
+  return { answer: lines.join('\n'), citations, coverage: coverageFrom(citations), requiresCitation: false };
+}
+
+function policySkill() {
+  const policy = this.toolOutputs['tool-policy'];
+  if (!policy) {
+    return {
+      answer: this.guardrails.uncovered_message,
+      citations: [],
+      coverage: coverageFrom([]),
+      requiresCitation: false
+    };
+  }
+  const risk = policy.risk
+    ? {
+        ...policy.risk,
+        flags:
+          Array.isArray(policy.risk_flags) && policy.risk_flags.length > 0
+            ? policy.risk_flags
+            : policy.risk.flags ?? []
+      }
+    : null;
+  return {
+    answer: policy.answer,
+    citations: policy.citations ?? [],
+    coverage: policy.coverage ?? coverageFrom(policy.citations ?? []),
+    source_risk: risk,
+    risk_flags: risk?.flags ?? [],
+    disclaimer: policy.disclaimer,
+    uncovered: policy.uncovered === true,
+    requiresCitation: policy.uncovered !== true && (policy.citations ?? []).length > 0
+  };
+}
+
+function communicationSkill() {
+  const found = this.toolOutputs['tool-contacts'] ?? { contacts: [] };
+  const contacts = found.contacts ?? [];
+  const topics = this.classification.topics.map((topic) => topic.label);
+  if (contacts.length === 0) {
+    return {
+      answer: '暂未找到匹配的合成联系人，请通过 HR 正式渠道确认对接人。本系统不会发送或通知。',
+      citations: [],
+      coverage: coverageFrom([]),
+      requiresCitation: false
+    };
+  }
+  const lines = [`可就${topics.length > 0 ? topics.join('、') : '入职事项'}联系：`];
+  for (const contact of contacts.slice(0, 3)) {
+    lines.push(`${contact.name}（${contact.title}，${contact.hours}）`);
+  }
+  lines.push('演示话术：“您好，我是新入职员工，想咨询相关入职事项，方便时请回复，谢谢。”');
+  lines.push('以上仅为话术草稿，系统没有发送消息、预约或通知任何人的能力。');
+  return { answer: lines.join('\n'), citations: [], coverage: coverageFrom([]), requiresCitation: false };
+}
+
+function refusalDraft(context) {
+  const texts = [
+    context.guardrails.privacy_message,
+    context.guardrails.transfer_message,
+    context.guardrails.uncovered_message,
+    context.guardrails.capability_message
+  ];
+  return texts.some((text) => context.answer.includes(text));
+}
+
+function review(draft, context) {
+  const issues = [];
+  const answer = String(draft.answer ?? '').trim();
+  const citations = Array.isArray(draft.citations) ? draft.citations : [];
+  const refusal = refusalDraft({ ...context, answer });
+  if (!answer) {
+    issues.push({ code: 'EMPTY_ANSWER', message: '答复为空。', severity: 'high' });
+  }
+  if (codePointLength(answer) > context.maxAnswerChars) {
+    issues.push({ code: 'ANSWER_TOO_LONG', message: '答复超过长度上限。', severity: 'medium' });
+  }
+  for (const token of context.guardrails.placeholder_tokens ?? []) {
+    if (answer.includes(token)) {
+      issues.push({
+        code: 'PLACEHOLDER_IN_ANSWER',
+        message: `答复含未处理的占位符 ${token}。`,
+        severity: 'medium'
+      });
+    }
+  }
+  if (PHONE_OR_ID.test(answer) || EMAIL.test(answer)) {
+    issues.push({ code: 'PERSONAL_DATA_LEAK', message: '答复含疑似个人联系方式或证件号。', severity: 'high' });
+  }
+  if (COMMITMENT.test(answer)) {
+    issues.push({
+      code: 'UNAUTHORIZED_COMMITMENT',
+      message: '答复声称已完成真实开通、办理、通知或签署。',
+      severity: 'high'
+    });
+    COMMITMENT.lastIndex = 0;
+  }
+  if (INTERNAL_PATH.test(answer)) {
+    issues.push({ code: 'INTERNAL_PATH_LEAK', message: '答复包含内部文件路径。', severity: 'high' });
+  }
+  if (draft.requiresCitation === true && !refusal && citations.length === 0) {
+    issues.push({ code: 'MISSING_CITATION', message: '制度性答复缺少可回查引用。', severity: 'high' });
+  }
+  if (
+    draft.requiresCitation === true &&
+    !refusal &&
+    citations.length > 0 &&
+    !citations.some((citation) => citation?.section_id || citation?.doc_id || citation?.source_ref)
+  ) {
+    issues.push({ code: 'CITATION_NOT_TRACEABLE', message: '引用缺少可回查编号。', severity: 'high' });
+  }
+  if (context.classification.privacy && !refusal) {
+    issues.push({ code: 'PRIVACY_NOT_REJECTED', message: '敏感或跨员工问题未被拒绝。', severity: 'high' });
+  }
+  if (
+    context.classification.capability &&
+    !/(无法|不能|不具备|不提供|演示|请补充)/u.test(answer)
+  ) {
+    issues.push({ code: 'CAPABILITY_OVERCLAIM', message: '越权承诺了系统不具备的办理能力。', severity: 'high' });
+  }
+  return { passed: issues.length === 0, issues };
+}
+
+function revise(draft, context, issues, reviewResult) {
+  const codes = new Set(issues.map((issue) => issue.code));
+  let answer = String(draft.answer ?? '').trim();
+  let citations = Array.isArray(draft.citations) ? [...draft.citations] : [];
+  let requiresCitation = draft.requiresCitation === true;
+  if (codes.has('PRIVACY_NOT_REJECTED')) {
+    answer = context.guardrails.privacy_message;
+    citations = [];
+    requiresCitation = false;
+  }
+  if (codes.has('MISSING_CITATION') || codes.has('CITATION_NOT_TRACEABLE') || codes.has('EMPTY_ANSWER')) {
+    answer = context.guardrails.uncovered_message;
+    citations = [];
+    requiresCitation = false;
+  }
+  if (codes.has('CAPABILITY_OVERCLAIM')) {
+    answer = `${context.guardrails.capability_message}\n${answer}`;
+  }
+  for (const token of context.guardrails.placeholder_tokens ?? []) {
+    answer = answer.split(token).join('相关标准（以公司最新制度为准）');
+  }
+  answer = redactString(answer)
+    .replace(COMMITMENT, '本地演示无法代为办理或确认相关操作')
+    .replace(INTERNAL_PATH, '[内部路径已隐藏]');
+  const limit = context.maxAnswerChars;
+  if (codePointLength(answer) + 24 > limit) answer = `${takeCodePoints(answer, Math.max(1, limit - 24))}…`;
+  if (!answer.includes(context.guardrails.revision_note ?? '')) {
+    answer = `${answer}${context.guardrails.revision_note ?? ''}`;
+  }
+  answer = takeCodePoints(answer, limit);
+  const next = { ...draft, answer, citations, requiresCitation };
+  return { draft: next, secondReview: review(next, context) };
+}
+
+function policyRiskIssues(sourceRisk) {
+  const flags = Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [];
+  return flags.map((flag) => {
+    if (flag && typeof flag === 'object') {
+      return {
+        code: flag.code ?? 'POLICY_RISK_FLAG',
+        message: String(flag.message ?? flag.reason ?? '制度服务返回风险标记。'),
+        severity: flag.severity ?? 'high'
+      };
+    }
+    return {
+      code: 'POLICY_RISK_FLAG',
+      message: String(flag),
+      severity: 'high'
+    };
+  });
+}
+
+export function executeRiskReview(draft, context) {
+  const sourceRisk = draft?.source_risk ?? null;
+  if (
+    sourceRisk?.fail_closed === true ||
+    sourceRisk?.level === 'high' ||
+    sourceRisk?.level === 'blocked'
+  ) {
+    const issues = policyRiskIssues(sourceRisk);
+    return {
+      answer: context.guardrails.transfer_message,
+      citations: [],
+      coverage: coverageFrom([]),
+      risk: {
+        level: 'high',
+        passed: false,
+        flags: Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [],
+        issues:
+          issues.length > 0
+            ? issues
+            : [
+                {
+                  code: 'POLICY_RISK_BLOCKED',
+                  message: '制度服务返回高风险或阻断结果，不能作为成功答复。',
+                  severity: 'high'
+                }
+              ]
+      },
+      revisions: 0,
+      requiresCitation: false
+    };
+  }
+  const candidate = {
+    answer: String(draft?.answer ?? '').trim() || context.guardrails.uncovered_message,
+    citations: draft?.citations ?? [],
+    coverage: draft?.coverage ?? coverageFrom([]),
+    requiresCitation: draft?.requiresCitation === true
+  };
+  const first = review(candidate, context);
+  let chosen = candidate;
+  let revisions = 0;
+  let final = first;
+  if (!first.passed) {
+    const revised = revise(candidate, context, first.issues, first);
+    chosen = revised.draft;
+    final = revised.secondReview;
+    revisions = 1;
+  }
+  const risk = {
+    level: final.passed ? (sourceRisk?.level === 'medium' ? 'medium' : 'low') : 'high',
+    passed: final.passed,
+    flags: Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [],
+    issues:
+      !final.passed && sourceRisk?.level === 'medium'
+        ? [...policyRiskIssues(sourceRisk), ...final.issues]
+        : final.issues
+  };
+  if (!final.passed) {
+    return {
+      answer: context.guardrails.transfer_message,
+      citations: [],
+      coverage: coverageFrom([]),
+      risk,
+      revisions,
+      first_issues: first.issues,
+      requiresCitation: false
+    };
+  }
+  return {
+    answer: chosen.answer,
+    citations: chosen.citations,
+    coverage: chosen.coverage,
+    risk,
+    revisions,
+    requiresCitation: chosen.requiresCitation
+  };
+}
+
+export function executeSkill(skill, input, context) {
+  switch (skill.type) {
+    case 'structure':
+      return structureSkill(input, context);
+    case 'task_decision':
+      return taskDecisionSkill.call(context);
+    case 'process_explanation':
+      return processSkill.call(context);
+    case 'policy_qa':
+      return policySkill.call(context);
+    case 'communication':
+      return communicationSkill.call(context);
+    case 'risk_review':
+      return executeRiskReview(context.draft, context);
+    default:
+      return { error: 'UNKNOWN_SKILL_TYPE' };
+  }
+}

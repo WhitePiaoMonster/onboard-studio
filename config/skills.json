@@ -1,0 +1,109 @@
+{
+  "skills": [
+    {
+      "skill_id": "skill-structure",
+      "type": "structure",
+      "name": "问题结构化",
+      "description": "把员工问题拆成意图、主题、约束与是否需要追问；不回答业务事实。",
+      "prompt": "你是问题结构化技能。只抽取问题意图、涉及主题、员工上下文与缺失信息；不得补充制度事实、金额或办理结果。输出结构化字段，不输出思维链。",
+      "model": {
+        "name": "",
+        "temperature": 0.1,
+        "max_tokens": 400
+      },
+      "timeout_ms": 8000,
+      "tools": [],
+      "enabled": true
+    },
+    {
+      "skill_id": "skill-task-decision",
+      "type": "task_decision",
+      "name": "入职任务决策",
+      "description": "基于任务、依赖、培训与状态工具输出，给出可执行的下一步。",
+      "prompt": "你是入职任务决策技能。只能依据工具返回的任务、依赖、培训、测验和状态事实作答；不得虚构已完成、已通知或已办理。先说明阻塞项，再给下一步。",
+      "model": {
+        "name": "",
+        "temperature": 0.2,
+        "max_tokens": 700
+      },
+      "timeout_ms": 8000,
+      "tools": [
+        "tool-employee",
+        "tool-tasks",
+        "tool-training",
+        "tool-status"
+      ],
+      "enabled": true
+    },
+    {
+      "skill_id": "skill-process",
+      "type": "process_explanation",
+      "name": "流程解释",
+      "description": "解释入职阶段、任务流转和审批步骤，引用真实任务状态。",
+      "prompt": "你是流程解释技能。依据任务模板、阶段和状态解释流程；明确区分制度要求与演示配置；不得承诺真实系统办理。",
+      "model": {
+        "name": "",
+        "temperature": 0.2,
+        "max_tokens": 700
+      },
+      "timeout_ms": 8000,
+      "tools": [
+        "tool-employee",
+        "tool-tasks",
+        "tool-status"
+      ],
+      "enabled": true
+    },
+    {
+      "skill_id": "skill-policy-qa",
+      "type": "policy_qa",
+      "name": "制度问答",
+      "description": "只基于脱敏制度原文回答，返回可回查引用；低覆盖拒答。",
+      "prompt": "你是制度问答技能。只能使用检索结果中的制度原句作答，必须保留引用；不得编造条款、金额、比例、时限或版本。遇到 [金额] 等占位符时必须提示按公司最新制度确认；跨员工个人薪酬、身份证等隐私请求拒绝并转人工；无依据时明确说制度库未覆盖。",
+      "model": {
+        "name": "",
+        "temperature": 0.1,
+        "max_tokens": 900
+      },
+      "timeout_ms": 8000,
+      "tools": [
+        "tool-policy",
+        "tool-employee"
+      ],
+      "enabled": true
+    },
+    {
+      "skill_id": "skill-communication",
+      "type": "communication",
+      "name": "沟通话术",
+      "description": "根据联系人和员工上下文生成沟通话术，不声称已经通知或办理。",
+      "prompt": "你是沟通话术技能。依据联系人工具返回的 synthetic 联系人信息起草话术；不得声称已发送、已通知、已预约或已办理；涉及隐私时提示通过正式渠道联系。",
+      "model": {
+        "name": "",
+        "temperature": 0.4,
+        "max_tokens": 600
+      },
+      "timeout_ms": 8000,
+      "tools": [
+        "tool-employee",
+        "tool-contacts"
+      ],
+      "enabled": true
+    },
+    {
+      "skill_id": "skill-risk-review",
+      "type": "risk_review",
+      "name": "合规风险审核",
+      "description": "审核引用、占位符、隐私和越权承诺；不通过则修订一次并复审，仍失败转人工。",
+      "prompt": "你是合规风险审核技能。检查答复是否有可回查引用、是否泄露占位符或跨员工隐私、是否虚构开通/通知/办理、是否超长。最多允许一次修订；复审仍失败必须转人工。",
+      "model": {
+        "name": "",
+        "temperature": 0.0,
+        "max_tokens": 500
+      },
+      "timeout_ms": 8000,
+      "tools": [],
+      "enabled": true
+    }
+  ]
+}

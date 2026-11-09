@@ -1,0 +1,46 @@
+{
+  "synthetic": true,
+  "notice": "培训课程为演示配置，学时与内容来自脱敏制度条文，不对应真实培训系统。",
+  "trainings": [
+    {
+      "training_id": "TR-001",
+      "type": "onboarding",
+      "title": "入职引导与公司制度概览",
+      "description": "介绍演示项目、入职任务、常用联系人与制度查询方式。",
+      "duration_minutes": 60,
+      "format": "线上录播",
+      "sections": ["DOC-01-S01", "DOC-05-S01"],
+      "applies_to": {"all": true}
+    },
+    {
+      "training_id": "TR-002",
+      "type": "safety",
+      "title": "安全生产基础培训",
+      "description": "覆盖全员安全生产责任、隐患报告、事故报告与初次安全培训要求。",
+      "duration_minutes": 1440,
+      "format": "线上课程 + 现场交底",
+      "sections": ["DOC-12-S01", "DOC-13-S03", "DOC-14-S02"],
+      "applies_to": {"all": true}
+    },
+    {
+      "training_id": "TR-003",
+      "type": "security",
+      "title": "信息安全与保密培训",
+      "description": "覆盖办公终端、账号口令、涉密信息与安全事件报告要求。",
+      "duration_minutes": 90,
+      "format": "线上录播",
+      "sections": ["DOC-09-S09", "DOC-11-S04", "DOC-11-S05"],
+      "applies_to": {"all": true}
+    },
+    {
+      "training_id": "TR-004",
+      "type": "compliance",
+      "title": "合规与职业道德培训",
+      "description": "覆盖员工合规职责、违规举报与合规风险识别。",
+      "duration_minutes": 60,
+      "format": "线上录播",
+      "sections": ["DOC-15-S02", "DOC-15-S04"],
+      "applies_to": {"all": true}
+    }
+  ]
+}

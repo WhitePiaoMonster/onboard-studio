@@ -1,0 +1,17 @@
+{
+  "min_retrieval_score": 0.2,
+  "min_answer_citations": 1,
+  "max_answer_chars": 1200,
+  "placeholder_tokens": [
+    "[金额]",
+    "[联系方式]",
+    "[文号略]",
+    "[地址]"
+  ],
+  "disclaimer": "以上依据来自本地脱敏制度库，具体执行以公司最新制度为准。",
+  "uncovered_message": "制度库暂未覆盖这个问题，我不能编造。建议向 HR 或制度归口部门确认。",
+  "privacy_message": "涉及其他员工的薪酬、证件等个人敏感信息，我不能提供，也不会跨员工查询。请通过 HR 正式渠道处理。",
+  "capability_message": "当前是本地演示系统，不具备真实 OA、HR、通讯录、电子签章或通知能力，不能声称已开通、已办理或已通知。",
+  "transfer_message": "该答复未通过合规复审，已转人工处理，请联系 HR 或制度归口部门。",
+  "revision_note": "（已按风险审核要求收敛表述。）"
+}

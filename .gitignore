@@ -1,0 +1,39 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa
+id_ed25519
+
+# Runtime, logs, caches and build output
+data/runtime/
+data/*.log
+data/**/*.log
+node_modules/
+.cache/
+dist/
+
+# Internal handover / planning notes
+HANDOVER*
+PROJECT_PLAN*
+
+# Raw policy files; only the sanitized JSON is tracked
+公司制度/**
+!公司制度/onboarding_policy_db.json
+
+# Raw source archives and extraction material
+*.pdf
+*.zip
+*.7z
+*.rar
+/workflow/
+/workflow-export/
+/image/
+/images/
+/extract/
+/extraction/
+/pipeline/
