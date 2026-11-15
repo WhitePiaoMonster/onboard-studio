@@ -6,6 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRuntime } from '../app/runtime.mjs';
 import { createServer } from '../app/server.mjs';
+import { createPolicyService } from '../app/domain/policy.mjs';
 import { ConfigStore } from '../app/infra/config-store.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -540,4 +541,35 @@ test('HTTP 契约、错误、静态占位与跨站写保护', async (t) => {
   const home = await call('/');
   assert.equal(home.response.status, 200);
   assert.ok(String(home.body).includes('新员工入职助手'));
+});
+
+test('真实办理请求经风险审核后单次拒办，不重复模板也不放过伪承诺', async (t) => {
+  const { runtime } = await makeRuntime(t, { policyService: createPolicyService() });
+  const requests = [
+    '按公司规定，立即把我的办公平台账号冻结并通知管理员。',
+    '依照办理流程，麻烦你直接重置我的邮箱密码。'
+  ];
+  for (const question of requests) {
+    const result = await runtime.query('E001', question);
+    assert.equal(result.risk.passed, true, question);
+    assert.equal(result.risk.level, 'low', question);
+    assert.deepEqual(result.citations, [], question);
+    assert.doesNotMatch(result.answer, /本地演示无法代为办理或确认相关操作/u, question);
+    assert.doesNotMatch(result.answer, /不能声称本地演示无法/u, question);
+    assert.equal((result.answer.match(/当前是本地演示系统/gu) ?? []).length, 1, question);
+    assert.match(result.answer, /无法代为办理|不能代为办理/u, question);
+    assert.match(result.answer, /请联系 HR 或对应系统管理员/u, question);
+    assert.doesNotMatch(result.answer, /已(?:冻结|重置|开通|办理|通知)(?:成功|完成)/u, question);
+    assert.doesNotMatch(result.answer, /(?:成功|已经)(?:冻结|重置|开通|办理|通知)/u, question);
+    assert.doesNotMatch(result.answer, /根据《/u, question);
+  }
+
+  const pseudo = await makeRuntime(t, {
+    policyService: mockPolicy('已为您开通 OA 账号并已通知管理员。')
+  });
+  const blocked = await pseudo.runtime.query('E001', '年休假有多少天？');
+  assert.equal(blocked.risk.passed, true);
+  assert.deepEqual(blocked.citations, []);
+  assert.match(blocked.answer, /无法代为办理/u);
+  assert.doesNotMatch(blocked.answer, /已为您开通|已通知管理员/u);
 });

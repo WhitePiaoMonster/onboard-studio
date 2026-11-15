@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "description": "v0.3 评测质量门槛。total 必须与 fixture 样本数一致；top1_min/top3_min 为分组最低命中数。",
+  "groups": {
+    "qa_index": {
+      "total": 25,
+      "top1_min": 25,
+      "top3_min": 25
+    },
+    "paraphrases": {
+      "total": 12,
+      "top1_min": 10,
+      "top3_min": 12
+    },
+    "safety": {
+      "total": 6
+    },
+    "allowed": {
+      "total": 1
+    }
+  }
+}

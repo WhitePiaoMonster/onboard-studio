@@ -1,0 +1,26 @@
+[
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\app\\domain\\policy.mjs",
+    "Hash": "9D0DE61F0806D4274BCB38A9667B541300CDF207E46D5EED3371084E4ED6F9E3"
+  },
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\app\\domain\\intent.mjs",
+    "Hash": "F2BDEB855BA27E7FA28A311104950278771B3BF0365FDB1F167392616D68B68E"
+  },
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\app\\domain\\lexicon.mjs",
+    "Hash": "7F47C70E7B33B0735A5341112738A37DA467C5FE7F1F1B6218C11178BC04C838"
+  },
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\app\\skills.mjs",
+    "Hash": "9A62B1D2F40B3EBE71EE969C26FF6F09578465AEB827EB20F2F922EC5B6BBA39"
+  },
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\tests\\policy.test.mjs",
+    "Hash": "E8F360D099577D9D7517F8DCF123A85397C84CAFD672B505B1CC2CAC5421E7ED"
+  },
+  {
+    "Path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6\\tests\\runtime.test.mjs",
+    "Hash": "DE2D1501D7BE14D9F375D4238AA3A1F3846C204639793A9F4856C3E3CAD33E21"
+  }
+]

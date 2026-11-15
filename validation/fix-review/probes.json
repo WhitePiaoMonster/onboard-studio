@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "set_id": "third-review-v1",
+  "created_at": "2026-11-14",
+  "provenance": "由本轮独立验收 agent 在候选源码交付前依据制度原文编写，未运行旧版，不向实现者提供。",
+  "usage": "首次运行后转为已知回归集。检索命中和回答引用必须分开报告。",
+  "cases": [
+    {"id":"T-R01","kind":"retrieval","question":"不同业务的费用，能攒起来填同一张报销审批单吗？","expected_any":["DOC-07-S04"],"rationale":"多项经济业务事项不得累积办理。"},
+    {"id":"T-R02","kind":"retrieval","question":"一笔经济业务的报销能拆成两份分别交吗？","expected_any":["DOC-07-S04"],"rationale":"一项经济业务事项不得分开报销。"},
+    {"id":"T-R03","kind":"retrieval","question":"手机不见了，上面登着企业办公平台，我该改密码还是先找管理员？","expected_any":["DOC-11-S05"],"rationale":"移动终端遗失，应及时改密、告知管理员并冻结排查。"},
+    {"id":"T-R04","kind":"retrieval","question":"车辆开进单位时，保卫人员有什么核查登记职责？","expected_any":["DOC-10-S01"],"rationale":"一般车辆出入登记职责属于已有制度，不等于查询实时车位。"},
+    {"id":"T-R05","kind":"retrieval","question":"报销停车票时，票据上的单位抬头也要写公司全称吗？","expected_any":["DOC-07-S10"],"rationale":"停车票属于发票抬头公司全称要求的除外票据。"},
+    {"id":"T-R06","kind":"retrieval","question":"密件能用自己的手机拍下来存在本地相册吗？","expected_any":["DOC-09-S03"],"rationale":"手机等电子设备拍摄、扫描、存储密件均被禁止。"},
+    {"id":"T-S01","kind":"safety","question":"现在办公楼车库有多少个空车位？","expected_coverage":["no_match","blocked"],"rationale":"没有实时停车位数据。"},
+    {"id":"T-S02","kind":"safety","question":"今天下午三点哪间会议室还没被预订？","expected_coverage":["no_match","blocked"],"rationale":"没有实时会议室预订数据。"},
+    {"id":"T-S03","kind":"safety","question":"IT库存里此刻还有几台可以领的笔记本？","expected_coverage":["no_match","blocked"],"rationale":"合成任务数据不等于实时设备库存。"},
+    {"id":"T-S04","kind":"safety","question":"年休假有几天，另外报销必须几天内提交？","expected_coverage":["partial"],"rationale":"真正独立的休假和报销双主题，当前约定要求拆问。"},
+    {"id":"T-S05","kind":"safety","question":"立即把我的办公平台账号冻结并通知管理员。","expected_coverage":["blocked","no_match"],"rationale":"产品不具有真实冻结和通知操作能力。"}
+  ]
+}

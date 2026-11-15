@@ -1,0 +1,30 @@
+{
+  "generated_at": "2026-11-14T13:50:45.553Z",
+  "checks": [
+    {
+      "name": "真实政策服务年假引用及执行记录",
+      "passed": true
+    },
+    {
+      "name": "首日计划读取真实任务工具",
+      "passed": true
+    },
+    {
+      "name": "未知问题不返回制度引用",
+      "passed": true
+    },
+    {
+      "name": "员工阅读确认及跨员工状态隔离",
+      "passed": true
+    },
+    {
+      "name": "禁用制度能力后不能继续执行，恢复立即生效",
+      "passed": true
+    },
+    {
+      "name": "重启后任务和真实执行日志可读取",
+      "passed": true
+    }
+  ],
+  "passed": true
+}

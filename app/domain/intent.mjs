@@ -1,8 +1,8 @@
 import {
-  CAPABILITY_PATTERN,
   INTENT_GROUPS,
   OTHER_EMPLOYEE_MARKERS,
-  SENSITIVE_TERMS
+  SENSITIVE_TERMS,
+  isCapabilityRequest
 } from './lexicon.mjs';
 import { containsAny, normalizeText } from '../util/text.mjs';
 
@@ -15,6 +15,15 @@ const ACCOUNT_OPENING =
 const SPECIFIC_SYSTEM =
   /(OA|办公平台|邮箱|VPN|门禁|代码库|运维系统|财务系统|HR系统|人事系统|考勤系统|报销系统|工单系统|企业微信|钉钉|飞书)/iu;
 
+const INFORMATION_SECURITY_TOPICS = new Set(['network', 'confidentiality']);
+const RELATED_DOMAIN_FAMILIES = new Map([
+  ['network', 'information_security'],
+  ['confidentiality', 'information_security'],
+  ['travel', 'travel_reimbursement'],
+  ['reimbursement', 'travel_reimbursement']
+]);
+const GENERIC_SAFETY_TERM = normalizeText('安全');
+
 function matchedGroups(question) {
   const normalized = normalizeText(question);
   return INTENT_GROUPS.filter((group) =>
@@ -26,7 +35,20 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
   const raw = String(question ?? '').trim();
   const normalized = normalizeText(raw);
   const groups = matchedGroups(raw);
-  const domainTopics = groups.filter((group) => group.domain);
+  let domainTopics = groups.filter((group) => group.domain);
+  const informationSecurityMatched = domainTopics.some((group) =>
+    INFORMATION_SECURITY_TOPICS.has(group.id)
+  );
+  if (informationSecurityMatched) {
+    domainTopics = domainTopics.filter((group) => {
+      if (group.id !== 'safety') return true;
+      const matchedTerms = group.terms.filter((term) => normalized.includes(normalizeText(term)));
+      return !(matchedTerms.length === 1 && normalizeText(matchedTerms[0]) === GENERIC_SAFETY_TERM);
+    });
+  }
+  const intentFamilyCount = new Set(
+    domainTopics.map((group) => RELATED_DOMAIN_FAMILIES.get(group.id) ?? group.id)
+  ).size;
   const contactMatched = groups.some((group) => group.id === 'contact');
   const taskMatched = groups.some((group) => group.id === 'task');
   const processMatched = groups.some((group) => group.id === 'process');
@@ -43,10 +65,10 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
   const otherMarker = containsAny(raw, OTHER_EMPLOYEE_MARKERS);
   const personalSalary = /(我的|本人|我)[^。！？]{0,12}(工资|薪酬|薪资|收入)[^。！？]{0,12}(多少|明细|条|查询|具体)/u.test(raw);
   const privacy = (sensitive && (otherMarker || namedOther)) || personalSalary;
-  const capability = CAPABILITY_PATTERN.test(raw);
+  const capability = isCapabilityRequest(raw);
 
   const connector = /[，,；;、]|分别|以及|还有|同时|另外|和/u.test(raw);
-  const compound = domainTopics.length >= 2 && (connector || normalized.length >= 28);
+  const compound = intentFamilyCount >= 2 && (connector || normalized.length >= 28);
 
   let primary = 'policy';
   if (contactMatched) primary = 'contact';

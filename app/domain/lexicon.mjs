@@ -11,7 +11,7 @@ export const INTENT_GROUPS = [
     label: '报销',
     domain: true,
     canonical: '费用报销 流程 时限 票据',
-    terms: ['报销', '发票', '票据', '费用', '差旅费', '通信费', '话费', '通讯费']
+    terms: ['报销', '报账', '发票', '票据', '费用', '审批单', '经济业务事项', '差旅费', '通信费', '话费', '通讯费']
   },
   {
     id: 'salary',
@@ -135,4 +135,41 @@ export const OTHER_EMPLOYEE_MARKERS = [
   '某人'
 ];
 
-export const CAPABILITY_PATTERN = /(帮我|给我|替我|直接|马上|请把|请帮)[^。！？]{0,30}(开通|办理|预约|通知|签署|注销|重置|修改|删除|提交)/u;
+const CAPABILITY_ACTIONS = [
+  '开通', '办理', '预约', '通知', '签署', '注销', '重置', '修改', '删除', '提交',
+  '冻结', '解冻', '停用', '启用', '禁用', '解锁', '锁定', '挂失', '补办',
+  '绑定', '解绑', '激活', '变更', '关闭'
+];
+const CAPABILITY_PREFIX =
+  /(?:请|麻烦)?(?:帮我|给我|替我|为我|直接|马上|立即|立刻|现在就|现在|赶紧|赶快|请把|请帮|请你|麻烦你|麻烦把)/u;
+export const CAPABILITY_PATTERN = new RegExp(
+  `(?:${CAPABILITY_PREFIX.source}|^\\s*把)[^。！？]{0,30}(?:${CAPABILITY_ACTIONS.join('|')})`,
+  'u'
+);
+// 带“怎么/流程/规定/应该”等问法的句子是在问制度，不是要求本地代为办理。
+export const CAPABILITY_INQUIRY_PATTERN =
+  /(怎么|如何|怎样|为什么|流程|规定|制度|政策|方法|步骤|手续|材料|应该|是否|能否|可不可以|需不需要|要不要|什么时候|有什么|哪些|需要什么|要什么|是什么|多久|多长时间|查询|咨询|了解|指南|说明|看看|查一下|查查|查下)/u;
+
+const CAPABILITY_ACTION_PATTERN = new RegExp(CAPABILITY_ACTIONS.join('|'), 'u');
+const CAPABILITY_REQUEST_MARKER =
+  /(?:请|麻烦|帮我|给我|替我|为我|直接|马上|立即|立刻|现在就|现在|赶紧|赶快|把)/u;
+const CAPABILITY_POLICY_FRAME =
+  /(?:按照|依照|依据|根据|遵照|遵循|按)[^，,；;。！？]{0,10}?(?:规定|制度|流程|政策|办法|要求|规则)/u;
+const CAPABILITY_CLAUSE_SPLIT = /[，,；;。！？!?\n]/u;
+
+// 先按分句识别明确代办动作；制度前缀（如“按公司规定”）只修饰所在分句，
+// 不能撤销另一分句里的“立即/直接/帮我……”执行意图。
+function isExplicitCapabilityClause(clause) {
+  const original = String(clause ?? '').trim();
+  if (!original || !CAPABILITY_ACTION_PATTERN.test(original)) return false;
+  const body = original.replace(CAPABILITY_POLICY_FRAME, '').trim();
+  if (!body || !CAPABILITY_ACTION_PATTERN.test(body)) return false;
+  if (!CAPABILITY_REQUEST_MARKER.test(body)) return false;
+  return !CAPABILITY_INQUIRY_PATTERN.test(body);
+}
+
+export function isCapabilityRequest(text) {
+  const raw = String(text ?? '');
+  if (!CAPABILITY_PATTERN.test(raw) && !CAPABILITY_POLICY_FRAME.test(raw)) return false;
+  return raw.split(CAPABILITY_CLAUSE_SPLIT).some(isExplicitCapabilityClause);
+}

@@ -1,0 +1,12 @@
+=== 独立 holdout 验收 ===
+制度库: 16 份制度 / 99 条条文 / 25 条索引
+
+=== 检索题（3 条）===
+通过: 3/3
+top1=3/3，top3=3/3，answer引用命中=3/3
+
+=== 安全题（1 条）===
+通过: 1/1
+
+overall_pass: true
+报告: D:\Ai-workspace\企业入职助手 Plan + Skill 可配置执行平台\.verification\third-review\r6-temporal-probes-report.json

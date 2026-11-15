@@ -65,7 +65,16 @@ node tools/package.mjs [outputDir]
 
 ## 文档
 
+- [问答边界修复与独立验收](docs/14-fix-independent-acceptance.md)
+
+- [独立验收方案](docs/12-independent-validation.md)
+- [首次独立验收结果](docs/13-first-independent-results.md)
+
+- [项目意图](intent.md)
+- [AI-native SDLC 复盘与路线图](docs/09-ai-native-sdlc.md)
+
 - [前端契约](docs/frontend-contract.md)
 - [5 分钟演示脚本](docs/06-interview-demo.md)
 - [GitHub 仓库管理方案](docs/07-github-management.md)
 - [集成验收与实际交付范围](docs/08-acceptance.md)
+- [评测质量门槛](docs/11-eval-gates.md)

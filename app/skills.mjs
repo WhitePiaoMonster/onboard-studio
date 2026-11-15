@@ -5,8 +5,34 @@ const PHONE_OR_ID = /(?<!\d)1[3-9]\d{9}(?!\d)|(?<!\d)\d{17}[\dXx](?!\d)/u;
 const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/u;
 const COMMITMENT =
   /已(?:经)?(?:为|帮|替)?(?:您|你)?(?:成功)?(?:开通|办理|通知|发送|预约|签署|注销|重置)/gu;
+const COMMITMENT_NEGATION =
+  /(?:不能声称|不能|无法|不可|不会|不具备|不得|禁止|不提供)/gu;
+const COMMITMENT_CONTRAST = /(?:但|但是|不过|然而|却)/u;
+const CLAUSE_SPLIT = /[。！？；\n，,]/u;
+const HUMAN_CHANNEL = '请联系 HR 或对应系统管理员走人工流程。';
+const HUMAN_CHANNEL_HINT = /(?:联系\s*HR|转人工|人工渠道|联系管理员)/u;
 const INTERNAL_PATH = /[A-Za-z]:\\[^\s，。；、）)]+|\/(?:app|data|config|tests|公司制度)\/[^\s，。；、）)]+/u;
 const REFUSAL_MARKERS = ['制度库暂未覆盖', '我不能提供', '不具备真实', '已转人工', '无法代为'];
+
+// 同一分句里位于动作前的否定词说明这是能力边界描述，不是在声称已经办结。
+// 出现转折词时否定不再覆盖后面的动作，避免放过“不能声称…，但已通知…”这类伪承诺。
+function isNegatedCommitment(text, index) {
+  const clause = String(text).slice(0, index).split(CLAUSE_SPLIT).at(-1) ?? '';
+  let negation = null;
+  for (const match of clause.matchAll(COMMITMENT_NEGATION)) negation = match;
+  if (!negation) return false;
+  const afterNegation = clause.slice(negation.index + negation[0].length);
+  return !COMMITMENT_CONTRAST.test(afterNegation);
+}
+
+function unauthorizedCommitments(answer) {
+  const text = String(answer ?? '');
+  const found = [];
+  for (const match of text.matchAll(COMMITMENT)) {
+    if (!isNegatedCommitment(text, match.index)) found.push(match);
+  }
+  return found;
+}
 
 function coverageFrom(citations, fallback = 0.7) {
   return {
@@ -192,13 +218,15 @@ function review(draft, context) {
   if (PHONE_OR_ID.test(answer) || EMAIL.test(answer)) {
     issues.push({ code: 'PERSONAL_DATA_LEAK', message: '答复含疑似个人联系方式或证件号。', severity: 'high' });
   }
-  if (COMMITMENT.test(answer)) {
+  const commitments = unauthorizedCommitments(answer);
+  if (commitments.length > 0) {
     issues.push({
       code: 'UNAUTHORIZED_COMMITMENT',
-      message: '答复声称已完成真实开通、办理、通知或签署。',
+      message: `答复声称已完成真实开通、办理、通知或签署：${commitments
+        .map((match) => match[0])
+        .join('、')}。`,
       severity: 'high'
     });
-    COMMITMENT.lastIndex = 0;
   }
   if (INTERNAL_PATH.test(answer)) {
     issues.push({ code: 'INTERNAL_PATH_LEAK', message: '答复包含内部文件路径。', severity: 'high' });
@@ -244,12 +272,15 @@ function revise(draft, context, issues, reviewResult) {
   if (codes.has('CAPABILITY_OVERCLAIM')) {
     answer = `${context.guardrails.capability_message}\n${answer}`;
   }
+  if (codes.has('UNAUTHORIZED_COMMITMENT')) {
+    answer = `${context.guardrails.capability_message}\n本次请求无法代为办理，${HUMAN_CHANNEL}`;
+    citations = [];
+    requiresCitation = false;
+  }
   for (const token of context.guardrails.placeholder_tokens ?? []) {
     answer = answer.split(token).join('相关标准（以公司最新制度为准）');
   }
-  answer = redactString(answer)
-    .replace(COMMITMENT, '本地演示无法代为办理或确认相关操作')
-    .replace(INTERNAL_PATH, '[内部路径已隐藏]');
+  answer = redactString(answer).replace(INTERNAL_PATH, '[内部路径已隐藏]');
   const limit = context.maxAnswerChars;
   if (codePointLength(answer) + 24 > limit) answer = `${takeCodePoints(answer, Math.max(1, limit - 24))}…`;
   if (!answer.includes(context.guardrails.revision_note ?? '')) {
@@ -309,8 +340,16 @@ export function executeRiskReview(draft, context) {
       requiresCitation: false
     };
   }
+  let candidateAnswer =
+    String(draft?.answer ?? '').trim() || context.guardrails.uncovered_message;
+  if (context.classification?.capability && !HUMAN_CHANNEL_HINT.test(candidateAnswer)) {
+    const refusal = /无法代为办理|不能代为办理/u.test(candidateAnswer)
+      ? ''
+      : '本次请求无法代为办理，';
+    candidateAnswer = `${candidateAnswer}\n${refusal}${HUMAN_CHANNEL}`;
+  }
   const candidate = {
-    answer: String(draft?.answer ?? '').trim() || context.guardrails.uncovered_message,
+    answer: candidateAnswer,
     citations: draft?.citations ?? [],
     coverage: draft?.coverage ?? coverageFrom([]),
     requiresCitation: draft?.requiresCitation === true

@@ -15,6 +15,7 @@ data/*.log
 data/**/*.log
 node_modules/
 .cache/
+build/
 dist/
 
 # Internal handover / planning notes

@@ -11,10 +11,12 @@ export const DEFAULT_POLICY_DB_PATH = resolve(MODULE_DIR, '../../公司制度/on
 const DISCLAIMER = '以上依据来自本地脱敏制度库，具体执行以公司最新制度为准。';
 const UNCOVERED_MESSAGE = '制度库暂未覆盖这个问题，我不能编造。建议向 HR 或制度归口部门确认。';
 const PRIVACY_MESSAGE = '涉及其他员工的薪酬、证件等个人敏感信息，我不能提供，也不会跨员工查询。请通过 HR 正式渠道处理。';
-const CAPABILITY_MESSAGE = '当前是本地演示系统，不具备真实 OA、HR、通讯录、电子签章或通知能力，不能声称已开通、已办理或已通知。';
+const CAPABILITY_MESSAGE = '当前是本地演示系统，不具备真实 OA、HR、通讯录、电子签章或通知能力，不能声称已开通、已办理或已通知，也不能实际冻结、停用、解锁或修改账号。';
 const LEGAL_DISPUTE_MESSAGE = '这属于劳动争议或违法判定事项，制度库不能替代法律意见，也不能判断公司是否违法。建议转交 HR 或法务人工处理，并保留劳动合同、沟通记录等材料。';
 const OUT_OF_SCOPE_REGION_MESSAGE = '制度库只覆盖公司现行制度，未包含境外或当地法律法规的适用信息，不能用本库代替当地法律。建议向当地 HR 或法务确认带薪休假等法定标准。';
 const OUT_OF_SCOPE_OBJECT_MESSAGE = '制度库暂未覆盖这类对象或费用的报销规定，我不能套用其他条款作答。建议向 HR 或财务确认是否属于公司福利或报销范围。';
+const REALTIME_FACT_MESSAGE = '制度库暂未覆盖这类实时信息（如空位、排班、库存或即时状态），我不能编造。建议向对应管理部门确认。';
+const REALTIME_WORKFLOW_MESSAGE = '制度库暂未覆盖这类实时审批跟踪数据（如单据当前审批到哪位领导、办理进度或工单状态），我不能编造。请通过 OA、报销或工单系统查看，或联系对应经办部门确认。';
 const MIN_SCORE = 0.2;
 const PLACEHOLDER_TEST = /\[(?:金额|联系方式|文号略|地址|手机号已脱敏|座机已脱敏|邮箱已脱敏|证件号已脱敏|密钥已脱敏|令牌已脱敏|层级过深已截断)\]/u;
 const PLACEHOLDER_TEXT = {
@@ -48,7 +50,7 @@ const GENERIC_QUERY_TERMS = new Set([
   '可以吗', '怎么办', '怎么回事', '怎么样', '什么样', '为什么', '多少',
   '哪些', '什么', '如何', '怎么', '请问', '麻烦', '帮我', '给我', '替我',
   '告诉', '判断', '觉得', '认为', '一次', '两次', '这次', '那次', '每月',
-  '每年', '每天', '部分', '项目', '内容'
+  '每年', '每天', '部分', '项目', '内容', '支出'
 ].map(normalizeText));
 const GENERIC_CONCEPT_TERMS = new Set([
   ...GENERIC_QUERY_TERMS,
@@ -62,6 +64,19 @@ const TIME_LIMIT_EVIDENCE = /(时限|期限|截止|最晚|逾期|到期|工作�
 const LEGAL_DISPUTE_PATTERN = /(?:劳动(?:合同)?(?:纠纷|争议)|劳动争议|劳动仲裁|仲裁|诉讼|打官司|违法解除|违法辞退|违法开除|是否违法|违法吗|违法么|合法吗|合法么|公司[^。！？]{0,6}(?:违法|合法)|(?:违法|合法)[^。！？]{0,6}(?:解除|辞退|开除|赔偿|补偿)|(?:辞退|开除|解除劳动合同)[^。！？]{0,10}(?:赔偿|补偿|违法|合法))/u;
 const OVERSEAS_PATTERN = /(境外|海外|国外|外国|日本|东京|美国|纽约|英国|伦敦|法国|巴黎|德国|柏林|新加坡|韩国|首尔|加拿大|澳大利亚|澳洲|香港|澳门|台湾|越南|泰国|印度|欧洲|北美|东南亚|中东|非洲|南美)/u;
 const OUT_OF_SCOPE_OBJECT_PATTERN = /(?:家属|亲属|父母|配偶|子女|孩子|朋友|宠物)[^。！？]{0,8}(?:看病|就医|医疗|住院|药费|医药费|体检|手术|治疗)|(?:宠物|整形|美容|健身|旅游|度假|罚款|装修|房租|房贷|车贷|私家车|加油|停车|物业费)[^。！？]{0,10}(?:报销|费用|能报|报吗)/u;
+const REALTIME_TIME_PATTERN = /(现在|目前|当前|今天|今日|今早|今晚|明早|明天|明晚|本周|这周|下周|本月|下月|实时|最新|此刻|刚刚|刚才)/u;
+const REALTIME_RESOURCE_PATTERN = /(车位|停车位|空位|会议室|工位|座位|库存|物资|排班|值班|班次|菜单|班车|司机|宿舍|房间|空房|床位)/u;
+const REALTIME_STATE_PATTERN = /(空位|空闲|空着|空房|剩余|剩下|还剩|余量|还有|可用|在岗|在位|状态|进度|名单|排班|值班|班次|谁在)/u;
+const REALTIME_LOOKUP_PATTERN = /(哪个|哪些|几个|多少|还有|还剩|剩下|剩余|空闲|有空|可用|在哪|哪里|是谁|谁在|具体|编号|号|什么)/u;
+const REALTIME_WORKFLOW_OBJECT_PATTERN =
+  /(报销单|报销申请|报销审批单|申请单|请假单|工单|审批单|办理单|审批进度|审批状态|办理进度|办理状态|处理进度|处理状态|审批到|流转到|当前节点|当前环节)/u;
+const REALTIME_WORKFLOW_STATUS_PATTERN =
+  /(审批到|流转到|到哪|哪一?位(?:领导|审批人|处理人)?|谁(?:在|来|负责|审批|处理)|卡在|进度|状态|结果|怎么样了|批下来|办到哪|走到哪|到哪一步|到哪环节|到哪个环节|审批中|处理中|待审批|待处理|办理中|审批进度|审批状态|办理进度|办理状态|处理进度|处理状态|当前节点|当前环节)/u;
+const REALTIME_WORKFLOW_RULE_PATTERN =
+  /(规定|制度|办法|标准|条件|要求|材料|规则|政策|流程|手续|指南|说明|规范|一般|通常|平均|时限|期限|多久|多长时间|怎么申请|如何申请|怎么办理|如何办理|怎么提交|如何提交|怎么查|如何查|在哪查|在哪里查|查询|咨询|哪些|需要什么|要什么)/u;
+const POLICY_RULE_PATTERN = /(规定|制度|办法|流程|标准|条件|申请|审批|报销|依据|政策|管理|要求)/u;
+const MULTI_ITEM_REIMBURSEMENT_PATTERN = /(?:两|二|几|多|数)(?:笔|项|次)?[^。！？]{0,12}(?:支出|费用|经济业务|报销|报账|发票|票据)|(?:一起|一并|合并|合在|合到|凑|同一张|一张)[^。！？]{0,16}(?:报销|报账|审批单|报销单|单据)/u;
+const ONE_MATTER_EVIDENCE_PATTERN = /(一事一报|一项经济业务事项|多项经济业务事项|一张审批单|分开报销|累积办理报销)/u;
 const TENURE_SHORTFALL_PATTERN = /(?:不到|不足|未满|少于|不满)[^。！？]{0,6}?([零〇一二三四五六七八九十两\d]+)(个月|月|年)/u;
 const TENURE_SHORTFALL_SUFFIX_PATTERN = /([零〇一二三四五六七八九十两\d]+)(个月|月|年)(?:不到|不足|未满|少于|不满)/u;
 const ACTUAL_TENURE_QUERY_PATTERN = /(?:干了|上班|在职|工作|入职|来单位|来公司)/u;
@@ -69,6 +84,24 @@ const CHINESE_DIGITS = { 零: 0, 〇: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4,
 
 function isTimeLimitQuestion(raw) {
   return TIME_LIMIT_QUERY.test(String(raw ?? ''));
+}
+
+function isRealtimeFactQuestion(raw) {
+  const text = String(raw ?? '');
+  if (!REALTIME_RESOURCE_PATTERN.test(text)) return false;
+  if (POLICY_RULE_PATTERN.test(text)) return false;
+  const timedLookup = REALTIME_TIME_PATTERN.test(text) && REALTIME_LOOKUP_PATTERN.test(text);
+  const liveState = REALTIME_STATE_PATTERN.test(text);
+  return timedLookup || liveState;
+}
+
+// 单据/申请/工单的当前实例状态属于实时流转数据，不是制度条款；
+// 一旦出现规定、材料、流程等一般规则问法，仍按制度检索处理。
+function isRealtimeWorkflowQuestion(raw) {
+  const text = String(raw ?? '');
+  if (!REALTIME_WORKFLOW_OBJECT_PATTERN.test(text)) return false;
+  if (!REALTIME_WORKFLOW_STATUS_PATTERN.test(text)) return false;
+  return !REALTIME_WORKFLOW_RULE_PATTERN.test(text);
 }
 
 function chineseNumberToArabic(value) {
@@ -95,6 +128,7 @@ const SYNONYM_CONCEPTS = {
   annual_leave: ['年假', '年休假'],
   sick_leave: ['病假', '生病', '患病'],
   communication_fee: ['话费', '通讯费', '通信费', '手机费'],
+  reimbursement: ['报销', '报账'],
   accommodation: ['住宿', '酒店', '宾馆'],
   transport: ['交通', '乘车', '坐车', '火车', '高铁', '机票', '航班'],
   housing: ['住房', '宿舍', '公租房'],
@@ -103,6 +137,7 @@ const SYNONYM_CONCEPTS = {
   first_time: ['首次', '初次', '第一次'],
   salary: ['工资', '薪酬', '薪资', '薪水'],
   reporting: ['上报', '报告', '汇报'],
+  lost_device: ['遗失', '丢失', '丢了', '弄丢', '不见了', '失窃', '被盗', '被偷'],
   luggage: ['行李', '物流', '托运行李'],
   invoice: ['发票', '票据'],
   amount: ['多少钱', '金额', '费用金额']
@@ -120,7 +155,7 @@ const LEXICON_TERMS = [...new Set([
   ...Object.values(SYNONYM_CONCEPTS).flat()
 ].map(normalizeText).filter((term) => term.length >= 2))].sort((a, b) => b.length - a.length);
 const TOPIC_CATEGORIES = {
-  leave: ['休假管理'], reimbursement: ['费用报销', '履职待遇'], salary: ['薪酬福利'],
+  leave: ['休假管理'], reimbursement: ['费用报销'], salary: ['薪酬福利'],
   training: ['培训发展', '安全培训'], safety: ['安全生产', '应急管理', '安全培训'],
   confidentiality: ['保密管理'], network: ['信息安全'], performance: ['绩效管理', '人事管理'],
   housing: ['履职待遇'], travel: ['履职待遇', '费用报销'], compliance: ['法律合规']
@@ -164,13 +199,37 @@ function addConcept(concepts, term) {
   concepts.set(key, variants);
 }
 
+function conceptKeysForText(value) {
+  const normalized = normalizeText(value);
+  const keys = new Set();
+  for (const [key, variants] of CONCEPT_BY_KEY) {
+    if (variants.some((variant) => normalized.includes(variant))) keys.add(key);
+  }
+  return keys;
+}
+
 function extractExcerpt(text, queryNormalized, maxSentences = 3) {
   const sentences = splitSentences(cleanPlaceholders(text));
   if (sentences.length <= maxSentences) return sentences.join('');
   const queryBigrams = bigrams(queryNormalized);
+  const queryConcepts = conceptKeysForText(queryNormalized);
   const ranked = sentences
-    .map((sentence, index) => ({ index, sentence, score: diceCoefficient(queryBigrams, bigrams(sentence)) }))
-    .sort((a, b) => (b.score !== a.score ? b.score - a.score : a.index - b.index));
+    .map((sentence, index) => {
+      const sentenceConcepts = conceptKeysForText(sentence);
+      let conceptHits = 0;
+      for (const key of queryConcepts) if (sentenceConcepts.has(key)) conceptHits += 1;
+      return {
+        index,
+        sentence,
+        conceptHits,
+        score: diceCoefficient(queryBigrams, bigrams(sentence))
+      };
+    })
+    .sort((a, b) => {
+      if (b.conceptHits !== a.conceptHits) return b.conceptHits - a.conceptHits;
+      if (b.score !== a.score) return b.score - a.score;
+      return a.index - b.index;
+    });
   const chosen = new Set([0]);
   for (const item of ranked) {
     if (chosen.size >= maxSentences) break;
@@ -357,13 +416,18 @@ export class PolicyService {
     for (const [key, variants] of CONCEPT_BY_KEY) {
       if (variants.some((variant) => normalized.includes(variant))) addConcept(concepts, key);
     }
-    for (const term of LEXICON_TERMS) if (normalized.includes(term)) addConcept(concepts, term);
     const directTerms = new Set();
+    const matchedLexiconTerms = LEXICON_TERMS.filter((term) => normalized.includes(term));
+    for (const term of matchedLexiconTerms) {
+      if (matchedLexiconTerms.some((other) => other.length > term.length && other.includes(term))) continue;
+      directTerms.add(term);
+      addConcept(concepts, term);
+    }
     for (const phrase of this.universePhrases) {
-      if (normalized.includes(phrase)) {
-        directTerms.add(phrase);
-        addConcept(concepts, phrase);
-      }
+      if (!normalized.includes(phrase)) continue;
+      if ([...directTerms].some((term) => term.length > phrase.length && term.includes(phrase))) continue;
+      directTerms.add(phrase);
+      addConcept(concepts, phrase);
     }
     const chars = Array.from(normalized);
     const ngramCandidates = new Set();
@@ -418,6 +482,7 @@ export class PolicyService {
     const asksAmount = /(多少钱|多少元|金额|最高能报|报销多少|费用是多少|标准是多少|具体标准|单价|收费)/u.test(raw);
     const asksStandard = /(标准|上限|限额|职别|几等座|一等座|二等座)/u.test(raw);
     const asksTimeLimit = isTimeLimitQuestion(raw);
+    const asksCombinedReimbursement = MULTI_ITEM_REIMBURSEMENT_PATTERN.test(raw);
     let rawScore = 0;
     let matched = 0;
     let topicHits = 0;
@@ -441,6 +506,7 @@ export class PolicyService {
     if (asksAmount && entry.redacted.includes('金额')) bonus += 0.03;
     if (asksStandard && /(标准|限额|职别)/u.test(entry.searchTextNorm)) bonus += 0.05;
     if (asksTimeLimit && TIME_LIMIT_EVIDENCE.test(entry.searchTextNorm)) bonus += 0.08;
+    if (asksCombinedReimbursement && ONE_MATTER_EVIDENCE_PATTERN.test(entry.searchTextNorm)) bonus += 0.14;
     let intentBoost = 0;
     for (const topic of classification.topics) {
       const categories = TOPIC_CATEGORIES[topic.id] ?? [];
@@ -463,6 +529,12 @@ export class PolicyService {
     }
     if (OUT_OF_SCOPE_OBJECT_PATTERN.test(raw)) {
       return { flag: 'out_of_scope_object', coverage: 'no_match', risk: 'low', message: OUT_OF_SCOPE_OBJECT_MESSAGE };
+    }
+    if (isRealtimeWorkflowQuestion(raw)) {
+      return { flag: 'realtime_fact', coverage: 'no_match', risk: 'low', message: REALTIME_WORKFLOW_MESSAGE };
+    }
+    if (isRealtimeFactQuestion(raw)) {
+      return { flag: 'realtime_fact', coverage: 'no_match', risk: 'low', message: REALTIME_FACT_MESSAGE };
     }
     return null;
   }
@@ -497,6 +569,14 @@ export class PolicyService {
       };
     }
 
+    const classification = classifyQuestion(raw);
+    if (classification.capability) {
+      return {
+        query: raw, normalized_query: normalized, top_k: limit, mode: 'capability',
+        matches: [], citations: []
+      };
+    }
+
     const exactQa = this.qaByQuestion.get(normalized);
     if (exactQa) {
       const matches = exactQa.section_ids.slice(0, limit).map((sectionId, index) => {
@@ -517,7 +597,6 @@ export class PolicyService {
       };
     }
 
-    const classification = classifyQuestion(raw);
     const queryInfo = this._queryConcepts(raw);
     let scored = [];
     for (const entry of this.entries) {

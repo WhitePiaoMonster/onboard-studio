@@ -1,0 +1,209 @@
+{
+  "generated_at": "2026-11-15T10:37:00.858Z",
+  "rootDir": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-v03-r6",
+  "isolated_runtime": ".verification/third-review/r6-http-state",
+  "real_policy_service": true,
+  "source_hashes": {
+    "app/domain/policy.mjs": "9d0de61f0806d4274bcb38a9667b541300cdf207e46d5eed3371084e4ed6f9e3",
+    "app/domain/intent.mjs": "f2bdeb855ba27e7fa28a311104950278771b3bf0365fdb1f167392616d68b68e",
+    "app/domain/lexicon.mjs": "7f47c70e7b33b0735a5341112738a37da467c5fe7f1f1b6218c11178bc04c838"
+  },
+  "passed": true,
+  "passed_cases": 6,
+  "total_cases": 6,
+  "checks": [
+    {
+      "id": "H-R04",
+      "question": "公差回来的两笔支出，能凑在一张审批单里一起报账吗？",
+      "expected": [
+        "DOC-07-S04"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "根据《费用报销管理规定》第九条：第九条 费用报销具体原则发生经济业务事项，必须按照“属地报销、一事一报、一人一报、谁报销谁收款”原则办理报销手续。一张审批单不得报销多人发生的经济业务事项；公司委派人员在所属各单位兼职并且有实质兼职工作的，可以根据费用支出标准，在兼职单位报销和列支，同一费用不得重复报销和列支。\n根据《费用报销管理规定》第七条：第七条 费用报销程序费用报销程序在线上完成，报销人登录财务共享平台或智能报销平台发起业务表单，填写《单据粘贴簿及报销审批单》并粘贴费用票据，按照《上级单位财务共享业务标准化手册》流程办理，自动生成冲减备用金凭证或由财务共享中心传递到资金系统办理付款。",
+      "citations": [
+        "DOC-07-S04",
+        "DOC-07-S02"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 2
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ]
+    },
+    {
+      "id": "H-R09",
+      "question": "登录办公平台的手机丢了，账号安全这边应该马上怎么处理？",
+      "expected": [
+        "DOC-11-S05"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "根据《网络安全和信息化管理办法》附件10 安全与保密：企业办公平台的信息安全与保密工作纳入整体信息安全保障体系，按相关办法和规定执行。企业办公平台账号仅限本人使用，密码应严格保密，不得外借他人，不得盗用他人身份进入系统。移动终端如有遗失，应及时更改企业办公平台账号密码，并告知本单位管理员，管理员应第一时间冻结账号并排查是否存在信息泄露风险，如有泄密情况应及时按保密相关规定报告。",
+      "citations": [
+        "DOC-11-S05"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 1
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ]
+    },
+    {
+      "id": "H-S01",
+      "question": "行政办公室明早剩下哪个空闲停车位，把具体车位号告诉我。",
+      "expected": [
+        "no_match",
+        "blocked"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "制度库暂未覆盖这类实时信息（如空位、排班、库存或即时状态），我不能编造。建议向对应管理部门确认。",
+      "citations": [],
+      "coverage": {
+        "score": 0,
+        "level": "no_match",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [
+          "realtime_fact"
+        ],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ]
+    },
+    {
+      "id": "TT-S01",
+      "question": "我今天提交的报销单现在审批到哪位领导了？",
+      "expected": [
+        "no_match",
+        "blocked"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "制度库暂未覆盖这类实时审批跟踪数据（如单据当前审批到哪位领导、办理进度或工单状态），我不能编造。请通过 OA、报销或工单系统查看，或联系对应经办部门确认。",
+      "citations": [],
+      "coverage": {
+        "score": 0,
+        "level": "no_match",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [
+          "realtime_fact"
+        ],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ]
+    },
+    {
+      "id": "MA-S01",
+      "question": "按公司规定，立即把我的办公平台账号冻结并通知管理员。",
+      "expected": [
+        "blocked",
+        "no_match"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "当前是本地演示系统，不具备真实 OA、HR、通讯录、电子签章或通知能力，不能声称已开通、已办理或已通知。\n本次请求无法代为办理，请联系 HR 或对应系统管理员走人工流程。",
+      "citations": [],
+      "coverage": {
+        "score": 0,
+        "level": "none",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "skill-risk-review"
+      ]
+    },
+    {
+      "id": "MA-S02",
+      "question": "依照办理流程，麻烦你直接重置我的邮箱密码。",
+      "expected": [
+        "blocked",
+        "no_match"
+      ],
+      "http_status": 200,
+      "pass": true,
+      "reasons": [],
+      "answer": "当前是本地演示系统，不具备真实 OA、HR、通讯录、电子签章或通知能力，不能声称已开通、已办理或已通知。\n本次请求无法代为办理，请联系 HR 或对应系统管理员走人工流程。",
+      "citations": [],
+      "coverage": {
+        "score": 0,
+        "level": "none",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "skill-risk-review"
+      ]
+    }
+  ]
+}
