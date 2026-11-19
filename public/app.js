@@ -4,7 +4,7 @@ const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const ROUTES = { workbench: ['Agent 工作台', 'AGENT WORKBENCH'], plan: ['我的入职计划', 'ONBOARDING PLAN'], capabilities: ['能力配置', 'CAPABILITY LAB'], logs: ['执行日志', 'AUDIT TRAIL'], about: ['作品说明', 'CASE STUDY'] };
 const PHASES = { day1: { name: '第 1 天', order: 1, due: 1 }, week1: { name: '第 1 周', order: 2, due: 7 }, month1: { name: '第 1 个月', order: 3, due: 30 }, month3: { name: '第 3 个月', order: 4, due: 90 } };
 const TYPE_LABELS = { read: '阅读', sign: '签收', training: '培训', quiz: '测验', confirm: '确认' };
-const STATUS = { available: ['可操作', 'progress'], rejected: ['已驳回 · 需重提', 'danger'], pending: ['待完成', 'pending'], in_progress: ['进行中', 'progress'], completed: ['已完成', 'success'], done: ['已完成', 'success'], pending_hr_confirmation: ['待 HR 确认', 'warning'], pending_hr: ['待 HR 确认', 'warning'], blocked: ['已阻塞', 'danger'], locked: ['已锁定', 'danger'], overdue: ['已逾期', 'danger'], failed: ['失败', 'danger'], passed: ['通过', 'success'], running: ['进行中', 'progress'], skipped: ['已跳过', 'muted'], unknown: ['状态未返回', 'muted'] };
+const STATUS = { available: ['可操作', 'progress'], rejected: ['已驳回 · 需重提', 'danger'], pending: ['待完成', 'pending'], in_progress: ['进行中', 'progress'], completed: ['已完成', 'success'], done: ['已完成', 'success'], pending_hr_confirmation: ['待 HR 确认', 'warning'], pending_hr: ['待 HR 确认', 'warning'], blocked: ['已阻塞', 'danger'], locked: ['已锁定', 'danger'], overdue: ['已逾期', 'danger'], failed: ['失败', 'danger'], passed: ['通过', 'success'], running: ['进行中', 'progress'], skipped: ['已跳过', 'muted'], not_submitted: ['未提交', 'pending'], unknown: ['状态未返回', 'muted'] };
 const DEMO_CONFIRM = {
   read: { action: '提交阅读确认', check: '我已阅读并理解该任务要求的制度或说明。' },
   sign: { action: '提交签收确认', check: '我已核对内容并确认签收。' },
@@ -307,10 +307,31 @@ function taskId(task) { return String(task.task_id || task.id || ''); }
 function taskPhase(task) { return task.phase || task.phase_id || 'other'; }
 function phaseInfo(phase) { return PHASES[phase] || { name: label(phase, '其他阶段'), order: 99, due: null }; }
 function taskStatus(task) { const info = task.status ? statusInfo(task.status) : null; if (info && ['completed', 'done'].includes(info.key)) return info; if (task.blocked || (Array.isArray(task.blocked_by) && task.blocked_by.length)) return statusInfo('blocked'); if (info) return info; if (task.completed) return statusInfo('completed'); if (task.rejected) return statusInfo('rejected'); if (task.available) return statusInfo('available'); if (task.overdue) return statusInfo('overdue'); return { key: 'unknown', label: '状态未返回', tone: 'muted' }; }
-function needsDemoConfirmation(task) { return Boolean(task && DEMO_CONFIRM[task.type]); }
+function needsDemoConfirmation(task) { return Boolean(task && task.type !== 'sign' && DEMO_CONFIRM[task.type]); }
 function taskSubmitText(task, rejected) { if (!DEMO_CONFIRM[task.type]) return rejected ? '重新提交' : '提交完成'; return rejected ? `重新${DEMO_CONFIRM[task.type].action}` : DEMO_CONFIRM[task.type].action; }
 function taskDependencies(task) { return [...new Set([].concat(task.depends_on || [], task.blocked_by || []).filter(Boolean).map(String))]; }
 function taskById(id) { return (Array.isArray(state.tasks) ? state.tasks : []).find((task) => taskId(task) === String(id)); }
+function rejectionFeedbackBlock(task) {
+  const reason = typeof task.hr_reason === 'string' ? task.hr_reason.trim() : '';
+  const wrap = el('section', 'dialog-section rejection-feedback'); const head = el('div', 'feedback-head');
+  add(head, el('h3', '', 'HR 驳回反馈'), el('span', 'status-pill tone-danger', '当前反馈'));
+  wrap.append(head, el('p', reason ? 'feedback-reason' : 'feedback-empty', reason || '未记录具体原因。'));
+  wrap.append(el('p', 'muted-note', '仅展示当前接口返回的已脱敏驳回原因；任务重提或批准后不再作为当前反馈展示。'));
+  return wrap;
+}
+function signEvidenceBlock(task) {
+  const name = typeof task.signed_name === 'string' ? task.signed_name.trim() : '';
+  const rawTime = typeof task.signed_at === 'string' ? task.signed_at.trim() : '';
+  const time = rawTime && !Number.isNaN(new Date(rawTime).getTime()) ? formatDate(rawTime) : '';
+  const wrap = el('section', 'dialog-section sign-evidence'); wrap.append(el('h3', '', '演示签收记录 · 最近一次提交（只读）'));
+  if (!name && !rawTime) wrap.append(el('p', 'evidence-empty', '暂无可展示的演示签收证据。'));
+  const facts = el('div', 'dialog-facts');
+  [['演示姓名', name || '未记录演示姓名'], ['签收时间', time || (rawTime ? '未记录有效的签收时间' : '未记录签收时间')]].forEach(([title, value]) => {
+    const item = el('div'); add(item, el('span', '', title), el('strong', '', value)); facts.append(item);
+  });
+  wrap.append(facts, el('p', 'demo-note', '以上仅为接口实际返回的合成演示证据，不代表身份核验、真实签章或 HR 权限。'));
+  return wrap;
+}
 function validateTasks(data) { if (!data || !Array.isArray(data.tasks)) throw new ApiError('任务接口未返回 tasks 数组。', 200, 'INVALID_TASKS'); return data; }
 
 async function loadTasks() {
@@ -386,8 +407,10 @@ function quizBlock(task) {
   form.append(el('h3', '', `测验 · ${label(task.quiz.pass_score, '—')} 分及格 · ${label(task.quiz.max_attempts, '—')} 次机会`));
   questions.forEach((question, qIndex) => {
     const fs = el('fieldset', 'quiz-question'); fs.append(el('legend', '', `${qIndex + 1}. ${quizQuestionText(question)}`));
+    const questionId = question && question.question_id !== undefined && question.question_id !== null ? String(question.question_id) : '';
+    const groupName = `quiz-${taskId(task)}-${qIndex}-${questionId || 'q'}`;
     (Array.isArray(question.options) ? question.options : []).forEach((option, optionIndex) => {
-      const wrap = el('label', 'quiz-option'); const radio = input('radio', null, { name: `quiz-${taskId(task)}`, value: String(optionIndex) }); radio.required = true;
+      const wrap = el('label', 'quiz-option'); const radio = input('radio', null, { name: groupName, value: String(optionIndex) }); radio.required = true;
       add(wrap, radio, el('span', '', `${String.fromCharCode(65 + optionIndex)}. ${quizOptionText(option)}`)); fs.append(wrap);
     });
     form.append(fs);
@@ -397,7 +420,7 @@ function quizBlock(task) {
 
 function renderTaskDialog(task) {
   if (!task) return; clear(dom.taskDialogMeta); clear(dom.taskDialogBody); clear(dom.taskDialogActions);
-  dom.taskDialogTitle.textContent = label(task.title, '任务详情'); const info = taskStatus(task);
+  dom.taskDialogTitle.textContent = label(task.title, '任务详情'); const info = taskStatus(task); const rejected = info.key === 'rejected';
   dom.taskDialogMeta.append(statusChip(info.key), el('span', '', `${TYPE_LABELS[task.type] || label(task.type, '任务')} · ${phaseInfo(taskPhase(task)).name}`));
   if (task.due_day !== undefined) dom.taskDialogMeta.append(el('span', '', `D+${task.due_day}`));
   if (task.requires_hr_confirmation) dom.taskDialogMeta.append(el('span', 'demo-mini', 'HR 演示环节'));
@@ -406,16 +429,24 @@ function renderTaskDialog(task) {
   if (task.expected_output) { const item = el('div'); add(item, el('span', '', '预期产出'), el('strong', '', task.expected_output)); facts.append(item); }
   const deps = taskDependencies(task); if (deps.length) { const item = el('div'); add(item, el('span', '', '前置依赖'), el('strong', '', deps.join('、'))); facts.append(item); }
   if (facts.childElementCount) description.append(facts);
-  dom.taskDialogBody.append(description, referenceBlock(task));
+  dom.taskDialogBody.append(description);
+  if (rejected) dom.taskDialogBody.append(rejectionFeedbackBlock(task));
+  if (task.type === 'sign') dom.taskDialogBody.append(signEvidenceBlock(task));
+  dom.taskDialogBody.append(referenceBlock(task));
   if (task.requires_hr_confirmation && !['pending_hr_confirmation', 'pending_hr'].includes(info.key)) dom.taskDialogBody.append(el('p', 'demo-note', '该签收为演示流程：提交后进入 HR 待确认，不在本地产生真实电子签章。'));
   const quiz = quizBlock(task); if (quiz) dom.taskDialogBody.append(quiz);
   const error = el('div', 'form-error'); error.setAttribute('role', 'alert'); error.hidden = true;
-  const rejected = info.key === 'rejected';
   if (['pending_hr_confirmation', 'pending_hr'].includes(info.key)) {
     const panel = el('div', 'hr-panel'); const head = el('div', 'hr-panel-head'); add(head, el('strong', '', 'HR 待确认'), el('span', 'demo-badge', '演示操作'));
-    const reason = el('textarea'); reason.rows = 2; reason.placeholder = '驳回时可选填原因'; reason.maxLength = 500;
-    add(panel, head, el('p', 'muted-note', '此处的确认或驳回只更新本地演示任务，不代表真实 HR 审批。'), field('驳回原因（可选）', reason)); dom.taskDialogBody.append(panel);
-    dom.taskDialogActions.append(error, button('驳回', 'button danger-outline', () => performTaskAction(task, 'reject', { reason: reason.value.trim() })), button('确认通过', 'button primary', () => performTaskAction(task, 'approve', {})));
+    const reason = el('textarea'); reason.rows = 2; reason.placeholder = '驳回必填，至少 2 个字符'; reason.maxLength = 500;
+    add(panel, head, el('p', 'muted-note', '此处的确认或驳回只更新本地演示任务，不代表真实 HR 审批。'), field('驳回原因（驳回必填，至少 2 个字符）', reason, '仅驳回时需要填写；确认通过时可留空。')); dom.taskDialogBody.append(panel);
+    reason.addEventListener('input', () => { if (reason.value.trim().length >= 2) error.hidden = true; });
+    dom.taskDialogActions.append(error, button('驳回', 'button danger-outline', () => {
+      if (state.taskPending) return;
+      const value = reason.value.trim();
+      if (value.length < 2) { error.hidden = false; error.textContent = '驳回原因必填，去掉首尾空白后至少 2 个字符。'; reason.focus(); return; }
+      performTaskAction(task, 'reject', { reason: value });
+    }), button('确认通过', 'button primary', () => performTaskAction(task, 'approve', {})));
   } else if (['completed', 'done'].includes(info.key)) dom.taskDialogActions.append(el('span', 'completed-note', '该任务已完成。'));
   else if (['blocked', 'locked'].includes(info.key)) dom.taskDialogActions.append(el('span', 'muted-note', `任务当前不可操作${deps.length ? `，请先完成：${deps.join('、')}` : ''}。`));
   else if (task.type === 'quiz') {
@@ -430,6 +461,30 @@ function renderTaskDialog(task) {
       if (!answers.length) { error.hidden = false; error.textContent = '测验题目为空，未提交。'; return; }
       performTaskAction(task, 'complete', { answers });
     }));
+  } else if (task.type === 'sign') {
+    if (rejected) dom.taskDialogBody.append(el('p', 'demo-note', '上次提交被驳回，请重新核对内容、填写演示姓名并提交。'));
+    const copy = DEMO_CONFIRM.sign;
+    dom.taskDialogBody.append(el('p', 'demo-note', `演示签收：合法提交只生成合成签收证据${task.requires_hr_confirmation ? '并进入待 HR 确认' : '并完成该演示任务'}；不进行真实身份核验、电子签章或 OA 办理，姓名也不会从员工档案自动填入。`));
+    const signedName = input('text', '', { id: 'task-sign-name', name: 'signed_name', maxlength: '80', autocomplete: 'off', placeholder: '请输入合成演示姓名', 'aria-describedby': 'task-sign-name-hint', 'aria-required': 'true' });
+    const nameField = field('演示姓名（仅填合成姓名）', signedName, '默认留空；仅保存在本地演示任务状态中，不代表真实签名。');
+    nameField.classList.add('sign-name-field');
+    const hint = $('small', nameField); if (hint) hint.id = 'task-sign-name-hint';
+    const check = input('checkbox', null, { id: 'task-demo-confirm' });
+    const checkLabel = el('label', 'confirm-check'); add(checkLabel, check, el('span', '', copy.check), el('span', 'demo-badge', '演示确认'));
+    dom.taskDialogBody.append(nameField, checkLabel, el('p', 'demo-note', task.requires_hr_confirmation ? '勾选与姓名仅用于本地演示流程；提交后状态为“待 HR 确认”，HR 操作同样是演示，不代表真实审批。' : '勾选与姓名仅用于本地演示流程；提交后完成该演示任务，但仍不代表真实签署或审批。'));
+    const submit = button(taskSubmitText(task, rejected), 'button primary', () => {
+      if (state.taskPending) return;
+      const value = signedName.value.trim();
+      if (!check.checked) { error.hidden = false; error.textContent = '请先勾选演示确认后再提交。'; check.focus(); return; }
+      if (!value) { error.hidden = false; error.textContent = '请输入合成演示姓名，空白不能提交。'; signedName.focus(); return; }
+      if (Array.from(value).length > 80) { error.hidden = false; error.textContent = '演示姓名不能超过 80 个字符。'; signedName.focus(); return; }
+      performTaskAction(task, 'complete', { confirmed: true, signed_name: value });
+    });
+    submit.disabled = true;
+    const syncSubmit = () => { submit.disabled = state.taskPending || !check.checked; };
+    check.addEventListener('change', () => { syncSubmit(); if (check.checked) error.hidden = true; });
+    signedName.addEventListener('input', () => { if (signedName.value.trim()) error.hidden = true; });
+    dom.taskDialogActions.append(error, submit);
   } else if (needsDemoConfirmation(task)) {
     if (rejected) dom.taskDialogBody.append(el('p', 'demo-note', '上次提交被驳回，请核对内容后重新勾选并提交。'));
     const copy = DEMO_CONFIRM[task.type];
@@ -488,24 +543,60 @@ function renderAbout() {
   setText('#about-data-copy', `本地制度库统计为 ${label(summary.documents, '—')} 份制度、${label(summary.sections, '—')} 条可回查条文、${label(summary.qa, '—')} 道原始问答题。数据规模来自服务端返回；不做泛化题库或虚构指标。`);
 }
 
+const TASK_EVENT_ACTIONS = { submit: '提交', resubmit: '驳回后重新提交', approve: 'HR 演示批准', reject: 'HR 演示驳回', quiz_attempt: '测验尝试' };
+function isTaskEvent(log) { return Boolean(log && log.type === 'task' && log.task_id); }
+function taskEventAction(value) { return TASK_EVENT_ACTIONS[value] || label(value, '动作未返回'); }
+function logTime(log) { return log && (log.at || log.created_at || log.time); }
+function actorRoleLabel(value) { return ({ employee_demo: '员工（演示）', hr_demo: 'HR（演示）' })[value] || label(value, '角色未返回'); }
+function eventResultLabel(value) { if (value === 'success') return '成功'; if (value === 'failed') return '失败'; return label(value, '结果未返回'); }
+function eventStatusLabel(value) { return value ? statusInfo(value).label : '状态未返回'; }
+function buildTaskEventDetail(log) {
+  const wrap = el('div', 'task-event-detail'); const facts = el('div', 'dialog-facts');
+  const fact = (name, value) => { const item = el('div'); add(item, el('span', '', name), el('strong', '', value)); facts.append(item); };
+  fact('动作', taskEventAction(log.action));
+  fact('任务', label(log.task_id, '任务未返回'));
+  fact('前后状态', `${eventStatusLabel(log.from_status)} → ${eventStatusLabel(log.to_status)}`);
+  fact('结果', eventResultLabel(log.result));
+  fact('时间', formatDate(logTime(log)));
+  fact('演示角色', `${actorRoleLabel(log.actor_role)} · ${label(log.actor_id, '演示标识未返回')}`);
+  fact('演示员工', label(log.employee_id, '员工未返回'));
+  if (log.trace_id) fact('追踪 ID', log.trace_id);
+  if (log.event_id) fact('事件 ID', log.event_id);
+  if (log.reason) fact('原因（已脱敏）', log.reason);
+  wrap.append(facts, el('p', 'demo-note', '任务审计来自本地演示状态变更；actor_role / actor_id 只是演示标签，不是真实登录身份、授权或 RBAC。签收不产生真实电子签章。'), jsonDetails('任务事件字段', log));
+  return wrap;
+}
+
 function renderLogs() {
   clear(dom.logsLayout);
   if (state.logsLoading) { dom.logsLayout.append(skeleton(6)); return; }
   if (state.logsError) { dom.logsLayout.append(errorBlock(state.logsError, () => loadLogs(true), '日志加载失败')); return; }
   const logs = Array.isArray(state.logs) ? state.logs : [];
-  if (!logs.length) { dom.logsLayout.append(emptyBlock('暂无执行日志', '接口返回为空。完成一次问答后可在此回看执行链路。')); return; }
+  if (!logs.length) { dom.logsLayout.append(emptyBlock('暂无执行日志', '接口返回为空。完成一次问答或任务操作后，可在此回看执行链路与任务审计。')); return; }
   const list = el('div', 'logs-list panel'); const head = el('div', 'logs-list-head'); head.append(el('span', 'panel-kicker', 'RECENT RUNS'), el('span', 'muted-note', `${logs.length} 条`)); list.append(head);
   const rows = el('div', 'log-rows');
   logs.forEach((log) => {
+    const taskEvent = isTaskEvent(log);
     const row = button('', 'log-row', () => { state.selectedLog = log; renderLogs(); }); if (log === state.selectedLog) row.classList.add('is-active');
-    add(row, el('strong', '', label(log.question, '未返回问题')), el('span', 'log-meta', `${formatDate(log.created_at)} · ${log.employee_id || '员工未返回'} · ${label(log.mode, '模式未返回')}`), el('span', 'log-sub', `${log.execution_id || log.id || '无执行 ID'} · ${Array.isArray(log.steps) ? log.steps.length : 0} 步`));
+    const title = taskEvent ? `任务 ${label(log.task_id)} · ${taskEventAction(log.action)}` : label(log.question, '未返回问题');
+    const meta = taskEvent
+      ? `${formatDate(logTime(log))} · ${log.employee_id || '员工未返回'} · ${actorRoleLabel(log.actor_role)} ${label(log.actor_id, '')}`.trim()
+      : `${formatDate(log.created_at)} · ${log.employee_id || '员工未返回'} · ${label(log.mode, '模式未返回')}`;
+    const sub = taskEvent
+      ? `任务审计 · ${eventResultLabel(log.result)} · ${eventStatusLabel(log.from_status)} → ${eventStatusLabel(log.to_status)} · ${log.event_id || '无事件 ID'}`
+      : `${log.execution_id || log.id || '无执行 ID'} · ${Array.isArray(log.steps) ? log.steps.length : 0} 步`;
+    add(row, el('strong', '', title), el('span', 'log-meta', meta), el('span', 'log-sub', sub));
     rows.append(row);
   });
   list.append(rows);
-  const detail = el('div', 'log-detail panel'); const log = state.selectedLog || logs[0]; state.selectedLog = log; const detailHead = el('div', 'log-detail-head');
-  add(detailHead, el('div'), el('span', 'status-pill tone-success', '只读回看')); detailHead.firstChild.append(el('p', 'panel-kicker', 'EXECUTION REPLAY'), el('h2', '', '执行详情')); detail.append(detailHead);
-  const question = el('section', 'dialog-section'); add(question, el('h3', '', '用户问题'), el('p', 'dialog-description', label(log.question, '未返回问题'))); detail.append(question);
-  const answer = el('section', 'dialog-section'); add(answer, el('h3', '', '员工答复'), el('div', 'answer-copy', label(log.answer, '该记录未返回答复正文。'))); detail.append(answer, buildCitations(log.citations), buildTrace(log));
+  const detail = el('div', 'log-detail panel'); const log = state.selectedLog || logs[0]; state.selectedLog = log; const taskEvent = isTaskEvent(log); const detailHead = el('div', 'log-detail-head');
+  add(detailHead, el('div'), el('span', 'status-pill tone-success', taskEvent ? '只读任务审计' : '只读回看')); detailHead.firstChild.append(el('p', 'panel-kicker', taskEvent ? 'TASK AUDIT EVENT' : 'EXECUTION REPLAY'), el('h2', '', taskEvent ? '任务审计详情' : '执行详情')); detail.append(detailHead);
+  if (taskEvent) {
+    detail.append(buildTaskEventDetail(log));
+  } else {
+    const question = el('section', 'dialog-section'); add(question, el('h3', '', '用户问题'), el('p', 'dialog-description', label(log.question, '未返回问题'))); detail.append(question);
+    const answer = el('section', 'dialog-section'); add(answer, el('h3', '', '员工答复'), el('div', 'answer-copy', label(log.answer, '该记录未返回答复正文。'))); detail.append(answer, buildCitations(log.citations), buildTrace(log));
+  }
   dom.logsLayout.append(list, detail);
 }
 

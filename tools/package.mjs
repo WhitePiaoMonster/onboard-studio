@@ -30,6 +30,8 @@ const FILE_INCLUDES = [
   'ACCEPTANCE_CASES.json',
   'tools/evaluate.mjs',
   'tools/package.mjs',
+  'tools/validate-holdout.mjs',
+  'validation/holdout-v1.json',
   'package.json',
   'README.md',
   'Start.cmd',

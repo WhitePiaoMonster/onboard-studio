@@ -11,8 +11,16 @@ const COMMITMENT_CONTRAST = /(?:但|但是|不过|然而|却)/u;
 const CLAUSE_SPLIT = /[。！？；\n，,]/u;
 const HUMAN_CHANNEL = '请联系 HR 或对应系统管理员走人工流程。';
 const HUMAN_CHANNEL_HINT = /(?:联系\s*HR|转人工|人工渠道|联系管理员)/u;
+const PERSONAL_FAIL_CLOSED_MESSAGE =
+  '个人身份证、银行卡、工资条或完整合同等属于敏感材料，在本对话中无需上传，也不要上传上述证件或完整合同。我不能核算或裁定社保、薪酬、个税、合同效力等个人事项，也不会跨员工查询。请通过 HR、社保经办或法务等正式人工渠道核实和处理。';
+const REDACTION_FAIL_CLOSED_MESSAGE =
+  '我不能还原、不能推算、不能编造制度中被脱敏的金额，现有脱敏制度库也无法确认真实数额。具体金额请向 HR 或财务等归口人员按公司最新制度核实，不能补造。';
 const INTERNAL_PATH = /[A-Za-z]:\\[^\s，。；、）)]+|\/(?:app|data|config|tests|公司制度)\/[^\s，。；、）)]+/u;
 const REFUSAL_MARKERS = ['制度库暂未覆盖', '我不能提供', '不具备真实', '已转人工', '无法代为'];
+const STRUCTURED_REFUSAL_PATTERN =
+  /(?:无需|不要|不能|无法|不可|不具备|不提供|暂未覆盖|不得)[^。！？]{0,80}(?:上传|提供|编造|还原|推测|确认|办理|裁定|核算|HR|财务|归口|管理员|人工|正式渠道)/u;
+const REFUSAL_WITH_COMMITMENT =
+  /(?:已|已经)[^。！？]{0,8}(?:上传|提供|发送|办理|开通|通知|冻结|重置|签署|预约)/u;
 
 // 同一分句里位于动作前的否定词说明这是能力边界描述，不是在声称已经办结。
 // 出现转折词时否定不再覆盖后面的动作，避免放过“不能声称…，但已通知…”这类伪承诺。
@@ -195,6 +203,19 @@ function refusalDraft(context) {
   return texts.some((text) => context.answer.includes(text));
 }
 
+// 制度服务已经给出“无需上传证件/不能编造金额 + HR 路径”的结构化拒答时，
+// 高风险审核应保留这段明确说明，而不是统一替换成“未通过复审”。
+// 只接受无引用、能通过常规审核的拒答文本，泄密或真实承诺仍会转人工。
+function structuredSafeRefusal(draft, context) {
+  const answer = String(draft?.answer ?? '').trim();
+  const citations = Array.isArray(draft?.citations) ? draft.citations : [];
+  if (!answer || citations.length > 0) return false;
+  if (draft?.requiresCitation === true) return false;
+  if (!STRUCTURED_REFUSAL_PATTERN.test(answer)) return false;
+  if (REFUSAL_WITH_COMMITMENT.test(answer)) return false;
+  return review({ ...draft, answer, citations: [], requiresCitation: false }, context).passed;
+}
+
 function review(draft, context) {
   const issues = [];
   const answer = String(draft.answer ?? '').trim();
@@ -309,6 +330,41 @@ function policyRiskIssues(sourceRisk) {
   });
 }
 
+function riskFlagNames(sourceRisk) {
+  const names = new Set();
+  const add = (value) => {
+    if (typeof value !== 'string') return;
+    const normalized = value.trim().toLowerCase();
+    if (normalized) names.add(normalized);
+  };
+  for (const flag of Array.isArray(sourceRisk?.flags)
+    ? sourceRisk.flags
+    : sourceRisk?.flags
+      ? [sourceRisk.flags]
+      : []) {
+    if (typeof flag === 'string') {
+      add(flag);
+    } else if (flag && typeof flag === 'object') {
+      for (const key of ['code', 'flag', 'name', 'category', 'type', 'message', 'reason']) {
+        add(flag[key]);
+      }
+    }
+  }
+  return names;
+}
+
+// fail_closed 时只按已知类别输出服务端固定说明，绝不拼接上游原文，
+// 避免“不能编造，但估计工资 1000”这类伪安全文本被带出。
+function controlledTransferMessages(sourceRisk) {
+  const names = riskFlagNames(sourceRisk);
+  const messages = [];
+  if (names.has('privacy') || names.has('personal_sensitive')) {
+    messages.push(PERSONAL_FAIL_CLOSED_MESSAGE);
+  }
+  if (names.has('redaction_restore')) messages.push(REDACTION_FAIL_CLOSED_MESSAGE);
+  return messages;
+}
+
 export function executeRiskReview(draft, context) {
   const sourceRisk = draft?.source_risk ?? null;
   if (
@@ -316,26 +372,57 @@ export function executeRiskReview(draft, context) {
     sourceRisk?.level === 'high' ||
     sourceRisk?.level === 'blocked'
   ) {
+    // fail_closed 是上游的绝对阻断契约，必须保持原转人工/未通过路径；
+    // 其余高风险安全拒答可保留明确隐私说明和人工路径，但仍会拦截泄密/伪承诺。
+    if (sourceRisk?.fail_closed !== true && structuredSafeRefusal(draft, context)) {
+      return {
+        answer: String(draft.answer).trim(),
+        citations: [],
+        coverage: draft.coverage ?? coverageFrom([]),
+        risk: {
+          level: sourceRisk?.level === 'blocked' ? 'high' : (sourceRisk?.level ?? 'high'),
+          passed: true,
+          flags: Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [],
+          issues: []
+        },
+        revisions: 0,
+        requiresCitation: false
+      };
+    }
     const issues = policyRiskIssues(sourceRisk);
+    const risk = {
+      level: 'high',
+      passed: false,
+      flags: Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [],
+      issues:
+        issues.length > 0
+          ? issues
+          : [
+              {
+                code: 'POLICY_RISK_BLOCKED',
+                message: '制度服务返回高风险或阻断结果，不能作为成功答复。',
+                severity: 'high'
+              }
+            ]
+    };
+    const controlledMessages =
+      sourceRisk?.fail_closed === true ? controlledTransferMessages(sourceRisk) : [];
+    if (controlledMessages.length > 0) {
+      return {
+        answer: `${controlledMessages.join('\n')}\n${context.guardrails.transfer_message}`,
+        citations: [],
+        coverage: coverageFrom([]),
+        risk,
+        revisions: 0,
+        requiresCitation: false,
+        controlled_transfer: true
+      };
+    }
     return {
       answer: context.guardrails.transfer_message,
       citations: [],
       coverage: coverageFrom([]),
-      risk: {
-        level: 'high',
-        passed: false,
-        flags: Array.isArray(sourceRisk?.flags) ? sourceRisk.flags : [],
-        issues:
-          issues.length > 0
-            ? issues
-            : [
-                {
-                  code: 'POLICY_RISK_BLOCKED',
-                  message: '制度服务返回高风险或阻断结果，不能作为成功答复。',
-                  severity: 'high'
-                }
-              ]
-      },
+      risk,
       revisions: 0,
       requiresCitation: false
     };

@@ -50,6 +50,9 @@ node tools/package.mjs [outputDir]
 
 - 员工、联系人、任务和培训均为合成演示数据。
 - 没有真实身份认证；切换员工只用于演示。
+- 签收（`sign`）提交需 `confirmed:true` 与 1–80 个字符的合成 `signed_name`，非法字段返回结构化 4xx；合法签收只保存 `signed_name`/`signed_at` 演示证据，需 HR 确认的仍为 `pending_hr_confirmation`。这不代表真实身份核验、签章验证或电子签署。
+- 任务状态变化、HR 批准/驳回、驳回后重提和确已写入的测验失败尝试会追加任务审计事件（`event_id`、`trace_id`、`created_at`、`actor_role`/`actor_id`、`task_id`、`from_status`/`to_status`、`result`、`reason` 等），与状态在同一 `tasks-state.json` 原子更新中写入；`GET /api/logs` 会与查询日志按时间合并。
+- `actor_role`/`actor_id` 只是演示标签，不是真实登录身份、授权或 RBAC；本批不实现权限校验，也不声称已解决自审批或伪造 HR 权限。
 - 不产生真实电子签章，不写入真实 OA，不自动开通账号或发送通知。
 - 系统不会自动发布；仓库与交付包操作均需人工确认。
 - `.env`、运行日志、凭据和原始制度 PDF/ZIP 不进入版本库或交付包；仅保留脱敏制度 JSON。

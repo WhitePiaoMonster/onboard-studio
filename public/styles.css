@@ -300,8 +300,25 @@ h4 { font-size: 13px; }
 .dialog-facts > div { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; }
 .dialog-facts span { color: var(--muted); font-size: 9.5px; }
 .dialog-facts strong { color: var(--ink-soft); font-size: 11.5px; }
+.sign-name-field { margin: 12px 0 2px; padding: 12px; background: #f7fbfa; border: 1px solid #d8ece8; border-radius: 8px; }
+.sign-name-field .field-hint { color: #607a74; }
+.task-event-detail .dialog-facts { margin-top: 0; }
 .demo-note { margin: 12px 0; padding: 9px 11px; color: #7b5a14; background: var(--amber-soft); border: 1px solid #f0ddb2; border-radius: 6px; font-size: 11px; }
 .demo-badge { padding: 2px 6px; color: #8e6110; background: #fff2d1; border: 1px solid #ecd29b; border-radius: 4px; font-size: 9px; font-weight: 700; }
+.rejection-feedback { padding: 12px 14px; background: var(--red-soft); border: 1px solid #f0cccc; border-left: 3px solid var(--red); border-radius: 7px; }
+.rejection-feedback .feedback-head { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin-bottom: 6px; }
+.rejection-feedback h3 { margin: 0; color: var(--red); }
+.rejection-feedback .status-pill { background: #fff; }
+.feedback-reason { color: #6f3434; font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.feedback-empty { color: #7d4d4d; font-size: 12px; }
+.rejection-feedback .muted-note { margin: 7px 0 0; }
+.sign-evidence { padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 7px; }
+.sign-evidence h3 { margin: 0 0 8px; }
+.sign-evidence .dialog-facts { margin-top: 0; }
+.sign-evidence .dialog-facts > div { min-width: 0; background: #fff; }
+.sign-evidence .dialog-facts strong { white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; }
+.sign-evidence .demo-note { margin: 9px 0 0; }
+.evidence-empty { margin-bottom: 8px; color: var(--muted); font-size: 11.5px; line-height: 1.6; }
 .hr-panel { margin-top: 8px; padding: 12px; background: #fcfaf5; border: 1px solid #eee2c8; border-radius: 7px; }
 .hr-panel-head { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
 .hr-panel .field { margin-top: 8px; }

@@ -1,9 +1,12 @@
+import { randomUUID } from 'node:crypto';
 import { join } from 'node:path';
 import { JsonStore, readJsonFile } from '../infra/json-store.mjs';
 import { AppError } from '../util/errors.mjs';
-import { toIsoDate } from '../util/text.mjs';
+import { redactValue } from '../util/redact.mjs';
+import { codePointLength, toIsoDate } from '../util/text.mjs';
 
 const TASK_TYPES = new Set(['read', 'sign', 'training', 'quiz', 'confirm']);
+const MAX_SIGNED_NAME_LENGTH = 80;
 const SHANGHAI_DATE = new Intl.DateTimeFormat('en-US', {
   timeZone: 'Asia/Shanghai',
   year: 'numeric',
@@ -160,9 +163,11 @@ export class TaskService {
     this.store = new JsonStore({
       filePath: join(this.runtimeDir, 'tasks-state.json'),
       schemaVersion: 1,
-      initial: { tasks: {} }
+      initial: { tasks: {}, task_events: [] }
     });
     await this.store.load();
+    // 兼容旧 schema 1 状态：没有 task_events 字段时按空审计恢复，不阻塞旧运行目录。
+    if (!Array.isArray(this.store.data.task_events)) this.store.data.task_events = [];
     return this;
   }
 
@@ -252,7 +257,9 @@ export class TaskService {
       completed_at: state?.completed_at ?? null,
       hr_confirmed_at: state?.hr_confirmed_at ?? null,
       rejected_at: state?.rejected_at ?? null,
-      hr_reason: state?.hr_reason ?? null
+      hr_reason: state?.hr_reason ?? null,
+      signed_name: state?.signed_name ?? null,
+      signed_at: state?.signed_at ?? null
     };
   }
 
@@ -282,6 +289,58 @@ export class TaskService {
     return { tasks, progress: this.progressFor(tasks) };
   }
 
+  listTaskEvents({ limit = 50, employee_id = null, action = null } = {}) {
+    const snapshot = this.store.snapshot();
+    const events = Array.isArray(snapshot.task_events) ? snapshot.task_events : [];
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
+    const filtered = events.filter((event) => {
+      if (employee_id && event.employee_id !== employee_id) return false;
+      if (action && event.action !== action) return false;
+      return true;
+    });
+    return filtered
+      .slice(-safeLimit)
+      .reverse()
+      .map((event) => redactValue(event));
+  }
+
+  appendTaskEvent(
+    draft,
+    {
+      traceId,
+      employee,
+      template,
+      action,
+      fromStatus,
+      toStatus,
+      result,
+      reason = null,
+      actorRole,
+      actorId
+    }
+  ) {
+    if (!Array.isArray(draft.task_events)) draft.task_events = [];
+    const at = this.now().toISOString();
+    draft.task_events.push(
+      redactValue({
+        event_id: `evt-${randomUUID()}`,
+        trace_id: traceId,
+        at,
+        created_at: at,
+        type: 'task',
+        action,
+        actor_role: actorRole,
+        actor_id: actorId,
+        employee_id: employee.employee_id,
+        task_id: template.task_id,
+        from_status: fromStatus,
+        to_status: toStatus,
+        result,
+        reason
+      })
+    );
+  }
+
   assertAction(body) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       throw fail(400, 'INVALID_BODY', '请求体必须是对象。');
@@ -298,11 +357,35 @@ export class TaskService {
         type: template.type
       });
     }
+    if (template.type === 'sign') {
+      if (typeof body.signed_name !== 'string') {
+        throw fail(400, 'SIGNED_NAME_REQUIRED', '签收任务需要 signed_name 字符串（仅演示合成姓名）。', {
+          task_id: template.task_id,
+          field: 'signed_name'
+        });
+      }
+      const signedName = body.signed_name.trim();
+      if (!signedName) {
+        throw fail(400, 'SIGNED_NAME_REQUIRED', '演示姓名不能为空或只包含空白。', {
+          task_id: template.task_id,
+          field: 'signed_name'
+        });
+      }
+      if (codePointLength(signedName) > MAX_SIGNED_NAME_LENGTH) {
+        throw fail(400, 'SIGNED_NAME_TOO_LONG', '演示姓名超过长度上限。', {
+          task_id: template.task_id,
+          field: 'signed_name',
+          max_length: MAX_SIGNED_NAME_LENGTH
+        });
+      }
+      return { signedName };
+    }
     if (template.type === 'training' && body.attended !== true) {
       throw fail(400, 'ATTENDANCE_REQUIRED', '培训任务需要 attended:true。', {
         task_id: template.task_id
       });
     }
+    return null;
   }
 
   scoreAnswers(template, answers) {
@@ -352,22 +435,23 @@ export class TaskService {
       throw fail(404, 'TASK_NOT_FOUND', '任务不存在或不在当前员工范围内。', { task_id: taskId });
     }
 
+    const traceId = `trace-${randomUUID()}`;
     if (body.action === 'complete') {
       const snapshot = this.store.snapshot();
       const existing = snapshot.tasks?.[employee.employee_id]?.[template.task_id];
       if (existing?.status === 'completed' || existing?.status === 'pending_hr_confirmation') {
         return this.listTasks(employee.employee_id);
       }
-      this.validateEvidence(template, body);
-      const outcome = await this.completeInStore(employee, template, body);
+      const evidence = this.validateEvidence(template, body);
+      const outcome = await this.completeInStore(employee, template, body, evidence, traceId);
       if (outcome.error) throw outcome.error;
     } else {
-      await this.hrActionInStore(employee, template, body);
+      await this.hrActionInStore(employee, template, body, traceId);
     }
     return this.listTasks(employee.employee_id);
   }
 
-  async completeInStore(employee, template, body) {
+  async completeInStore(employee, template, body, evidence, traceId) {
     let result = null;
     await this.store.update((draft) => {
       if (!draft.tasks[employee.employee_id]) draft.tasks[employee.employee_id] = {};
@@ -392,6 +476,7 @@ export class TaskService {
 
       const nowIso = this.now().toISOString();
       const base = existing ?? {};
+      const fromStatus = base.status ?? 'available';
       if (template.type === 'quiz') {
         const attempts = base.quiz_attempts ?? 0;
         const maxAttempts = template.quiz.max_attempts ?? 2;
@@ -407,6 +492,20 @@ export class TaskService {
         const scored = this.scoreAnswers(template, body.answers);
         states[template.task_id] = { ...base, quiz_attempts: attempts + 1, last_score: scored.score };
         if (!scored.passed) {
+          // 不及格尝试确实写入了 quiz_attempts/last_score，因此同一原子更新内记录失败事件；
+          // 错误仍返回给调用方，事件 result 不会标成成功。
+          this.appendTaskEvent(draft, {
+            traceId,
+            employee,
+            template,
+            action: 'quiz_attempt',
+            fromStatus,
+            toStatus: states[template.task_id].status ?? fromStatus,
+            result: 'failed',
+            reason: `测验得分 ${scored.score}，未达到及格分 ${template.quiz.pass_score ?? 80}。`,
+            actorRole: 'employee_demo',
+            actorId: employee.employee_id
+          });
           result = {
             error: fail(400, 'QUIZ_NOT_PASSED', '测验未达到及格分。', {
               task_id: template.task_id,
@@ -426,19 +525,33 @@ export class TaskService {
         status: needsHr ? 'pending_hr_confirmation' : 'completed',
         submitted_at: nowIso,
         completed_at: needsHr ? null : nowIso,
-        last_score: states[template.task_id]?.last_score ?? null,
+        last_score: states[template.task_id]?.last_score ?? base.last_score ?? null,
         confirmed: body.confirmed === true,
         attended: body.attended === true,
-        quiz_attempts: states[template.task_id]?.quiz_attempts ?? 0,
+        quiz_attempts: states[template.task_id]?.quiz_attempts ?? base.quiz_attempts ?? 0,
         hr_reason: null,
-        rejected_at: null
+        rejected_at: null,
+        ...(template.type === 'sign'
+          ? { signed_name: evidence?.signedName ?? null, signed_at: nowIso }
+          : {})
       };
+      this.appendTaskEvent(draft, {
+        traceId,
+        employee,
+        template,
+        action: base.status === 'rejected' ? 'resubmit' : 'submit',
+        fromStatus,
+        toStatus: states[template.task_id].status,
+        result: 'success',
+        actorRole: 'employee_demo',
+        actorId: employee.employee_id
+      });
       result = { status: states[template.task_id].status };
     });
     return result ?? {};
   }
 
-  async hrActionInStore(employee, template, body) {
+  async hrActionInStore(employee, template, body, traceId) {
     let result = null;
     await this.store.update((draft) => {
       const state = draft.tasks?.[employee.employee_id]?.[template.task_id];
@@ -452,11 +565,23 @@ export class TaskService {
         return;
       }
       const nowIso = this.now().toISOString();
+      const fromStatus = state.status;
       if (body.action === 'approve') {
         state.status = 'completed';
         state.hr_confirmed_at = nowIso;
         state.completed_at = nowIso;
         state.hr_reason = null;
+        this.appendTaskEvent(draft, {
+          traceId,
+          employee,
+          template,
+          action: 'approve',
+          fromStatus,
+          toStatus: 'completed',
+          result: 'success',
+          actorRole: 'hr_demo',
+          actorId: 'demo-hr'
+        });
         return;
       }
       const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
@@ -471,7 +596,19 @@ export class TaskService {
       state.status = 'rejected';
       state.rejected_at = nowIso;
       state.completed_at = null;
-      state.hr_reason = reason;
+      state.hr_reason = redactValue(reason);
+      this.appendTaskEvent(draft, {
+        traceId,
+        employee,
+        template,
+        action: 'reject',
+        fromStatus,
+        toStatus: 'rejected',
+        result: 'success',
+        reason,
+        actorRole: 'hr_demo',
+        actorId: 'demo-hr'
+      });
     });
     if (result?.error) throw result.error;
   }

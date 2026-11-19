@@ -24,6 +24,12 @@ const PERSONAL_CASE =
 const CAPABILITY_OBJECT =
   /(OA|办公平台|邮箱|账号|系统|权限|门禁|VPN|代码库|运维|财务系统|HR系统|通知对象|预约事项)/iu;
 
+function auditTime(entry) {
+  const value = entry?.at ?? entry?.created_at ?? entry?.time;
+  const time = Date.parse(value);
+  return Number.isNaN(time) ? 0 : time;
+}
+
 function noneCoverage() {
   return { score: 0, level: 'none', covered: false, citation_count: 0 };
 }
@@ -136,7 +142,15 @@ export class Runtime {
   }
 
   async listLogs({ limit = 50 } = {}) {
-    return this.audit.read({ limit });
+    const safeLimit = Math.max(1, Math.min(Number(limit) || 50, 200));
+    const [auditLogs, taskEvents] = await Promise.all([
+      this.audit.read({ limit: safeLimit }),
+      Promise.resolve(this.tasksService.listTaskEvents({ limit: safeLimit }))
+    ]);
+    // 各来源只取最近 safeLimit 条，合并后再按时间统一截断；旧字段保持原样返回。
+    return [...auditLogs, ...taskEvents]
+      .sort((left, right) => auditTime(right) - auditTime(left))
+      .slice(0, safeLimit);
   }
 
   citationFor(sectionIds) {
@@ -469,13 +483,20 @@ export class Runtime {
         flags: Array.isArray(riskOutput.risk?.flags) ? riskOutput.risk.flags : [],
         issues: Array.isArray(riskOutput.risk?.issues) ? riskOutput.risk.issues : []
       };
+      // fail_closed 的已知类别说明由 skills 固定生成；只透传该受控答复，
+      // 其余未通过审核的内容仍统一替换为转人工模板。
+      const controlledTransfer =
+        risk.passed === false && riskOutput.controlled_transfer === true;
       final = {
         execution_id: executionId,
         session_id: session.session_id,
         employee_id: employee.employee_id,
         question: effectiveQuestion,
         created_at: createdAt,
-        answer: risk.passed ? riskOutput.answer : this.config.guardrails.transfer_message,
+        answer:
+          risk.passed || controlledTransfer
+            ? riskOutput.answer
+            : this.config.guardrails.transfer_message,
         citations: risk.passed ? riskOutput.citations ?? [] : [],
         coverage: risk.passed ? riskOutput.coverage ?? noneCoverage() : noneCoverage(),
         risk,

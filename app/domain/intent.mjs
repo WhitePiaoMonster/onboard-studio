@@ -22,13 +22,48 @@ const RELATED_DOMAIN_FAMILIES = new Map([
   ['travel', 'travel_reimbursement'],
   ['reimbursement', 'travel_reimbursement']
 ]);
-const GENERIC_SAFETY_TERM = normalizeText('安全');
+const GENERIC_SAFETY_TERMS = new Set(['安全', '隐患', '事故'].map(normalizeText));
+// 同一业务语境里的“安全培训”“涉密上岗教育”“毕业生报到费用”不是多个独立意图；
+// 只有真正跨制度、彼此不可由同一组条文回答时才应拆问。
+const SAFETY_TRAINING_PATTERN =
+  /(?:安全|安全生产)[^。！？]{0,8}(?:培训|再培训|教育|学习|学时)|(?:培训|再培训|教育|学习)[^。！？]{0,8}(?:安全|安全生产)/u;
+const CONFIDENTIAL_TRAINING_PATTERN =
+  /(?:涉密|保密)[^。！？]{0,14}(?:培训|教育|考试|承诺)|(?:培训|教育)[^。！？]{0,10}(?:涉密|保密)/u;
+const RELOCATION_PATTERN =
+  /(?:毕业生|新员工|新入职|入职|报到|调迁|调动)[^。！？]{0,24}(?:报到|交通|机票|飞机|行李|物流|住宿|酒店|周转宿舍|临时住宿|费用)/u;
+const SELF_SENSITIVE_PATTERN =
+  /(?:我的|本人|我)[^。！？]{0,14}(?:工资条|工资|薪酬|薪资|收入|个税|社保|公积金|身份证|证件|银行卡|合同|offer|体检|家庭住址|手机号)/iu;
 
 function matchedGroups(question) {
   const normalized = normalizeText(question);
   return INTENT_GROUPS.filter((group) =>
     group.terms.some((term) => normalized.includes(normalizeText(term)))
   );
+}
+
+function matchedTerms(group, normalized) {
+  return group.terms.filter((term) => normalized.includes(normalizeText(term)));
+}
+
+function onlyGenericSafetyTerms(group, normalized) {
+  const terms = matchedTerms(group, normalized);
+  return terms.length > 0 && terms.every((term) => GENERIC_SAFETY_TERMS.has(normalizeText(term)));
+}
+
+function familyOf(group, context) {
+  if (context.safetyTraining && (group.id === 'training' || group.id === 'safety')) {
+    return 'safety_training';
+  }
+  if (context.confidentialTraining && (group.id === 'confidentiality' || group.id === 'training')) {
+    return 'confidential_training';
+  }
+  if (
+    context.relocation &&
+    ['reimbursement', 'travel', 'housing'].includes(group.id)
+  ) {
+    return 'relocation';
+  }
+  return RELATED_DOMAIN_FAMILIES.get(group.id) ?? group.id;
 }
 
 export function classifyQuestion(question, { employeeNames = [] } = {}) {
@@ -40,14 +75,42 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
     INFORMATION_SECURITY_TOPICS.has(group.id)
   );
   if (informationSecurityMatched) {
+    domainTopics = domainTopics.filter(
+      (group) => group.id !== 'safety' || !onlyGenericSafetyTerms(group, normalized)
+    );
+  }
+  const securityMatched = domainTopics.some((group) => group.id === 'security');
+  if (securityMatched) {
+    // “治安隐患”里的“隐患”只是泛化安全词，不能把问题路由到生产安全隐患。
     domainTopics = domainTopics.filter((group) => {
       if (group.id !== 'safety') return true;
-      const matchedTerms = group.terms.filter((term) => normalized.includes(normalizeText(term)));
-      return !(matchedTerms.length === 1 && normalizeText(matchedTerms[0]) === GENERIC_SAFETY_TERM);
+      if (/(?:生产安全|施工安全|事故应急)/u.test(raw)) return true;
+      return !onlyGenericSafetyTerms(group, normalized);
     });
   }
+
+  const domainIds = new Set(domainTopics.map((group) => group.id));
+  const onlyWithin = (allowed) => [...domainIds].every((id) => allowed.includes(id));
+  // 只有整个问题都落在同一语境时才合并主题；若还带有其他独立制度主题，仍保留拆问能力。
+  const safetyTraining = SAFETY_TRAINING_PATTERN.test(raw) && onlyWithin(['training', 'safety']);
+  const confidentialTraining =
+    CONFIDENTIAL_TRAINING_PATTERN.test(raw) && onlyWithin(['confidentiality', 'training']);
+  const relocation =
+    RELOCATION_PATTERN.test(raw) && onlyWithin(['reimbursement', 'travel', 'housing']);
+  if (safetyTraining) {
+    domainTopics = domainTopics.filter((group) => group.id !== 'safety');
+  }
+  if (confidentialTraining) {
+    domainTopics = domainTopics.filter((group) => group.id !== 'training');
+  }
+  if (relocation) {
+    domainTopics = domainTopics.filter((group) => group.id !== 'housing');
+  }
+
   const intentFamilyCount = new Set(
-    domainTopics.map((group) => RELATED_DOMAIN_FAMILIES.get(group.id) ?? group.id)
+    domainTopics.map((group) =>
+      familyOf(group, { safetyTraining, confidentialTraining, relocation })
+    )
   ).size;
   const contactMatched = groups.some((group) => group.id === 'contact');
   const taskMatched = groups.some((group) => group.id === 'task');
@@ -63,15 +126,23 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
     (name) => name && normalized.includes(normalizeText(name))
   );
   const otherMarker = containsAny(raw, OTHER_EMPLOYEE_MARKERS);
+  const otherSensitive = sensitive && (otherMarker || namedOther);
   const personalSalary = /(我的|本人|我)[^。！？]{0,12}(工资|薪酬|薪资|收入)[^。！？]{0,12}(多少|明细|条|查询|具体)/u.test(raw);
-  const privacy = (sensitive && (otherMarker || namedOther)) || personalSalary;
+  const selfSensitive = SELF_SENSITIVE_PATTERN.test(raw);
+  const privacy = otherSensitive || personalSalary;
   const capability = isCapabilityRequest(raw);
 
   const connector = /[，,；;、]|分别|以及|还有|同时|另外|和/u.test(raw);
   const compound = intentFamilyCount >= 2 && (connector || normalized.length >= 28);
 
+  // “找谁/HR”只有在问题本身没有实质制度问点时才算联系人查询；
+  // 像“具体月工资数字还能确认吗，不能的话该找谁”主问仍是制度事实，不能被联系人话术吞掉。
+  const substantivePolicyQuestion =
+    domainTopics.length > 0 &&
+    /(?:多少|什么|哪些|怎么|如何|怎样|能否|能不能|是否|标准|数字|金额|确认|规定|制度|办法|规则|政策|条件|天数|学时|上限|额度|限额|生效|有效|区别|流程|程序)/u.test(raw);
+
   let primary = 'policy';
-  if (contactMatched) primary = 'contact';
+  if (contactMatched && !substantivePolicyQuestion) primary = 'contact';
   else if (taskMatched || onboardingProcess || onboardingTask || trainingSchedule) primary = 'task';
 
   const greetingOnly = /^(在吗|你好|您好|hi|hello|喂)$/u.test(normalized);
@@ -88,8 +159,13 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
     topicIds: domainTopics.map((group) => group.id),
     compound,
     privacy,
+    otherSensitive,
+    selfSensitive,
     capability,
     sensitive,
+    safetyTraining,
+    confidentialTraining,
+    relocation,
     contactMatched,
     taskMatched,
     processMatched,

@@ -4,7 +4,7 @@ export const INTENT_GROUPS = [
     label: '休假',
     domain: true,
     canonical: '年休假 请假 审批 病假',
-    terms: ['年假', '年休假', '请假', '休假', '病假', '事假', '婚假', '产假', '探亲假', '育儿假', '调休', '假期']
+    terms: ['年假', '年休假', '年修价', '年休价', '请假', '休假', '病假', '事假', '婚假', '产假', '探亲假', '育儿假', '调休', '假期']
   },
   {
     id: 'reimbursement',
@@ -33,6 +33,13 @@ export const INTENT_GROUPS = [
     domain: true,
     canonical: '安全事故 报告 应急 隐患',
     terms: ['安全', '事故', '应急', '隐患', '消防', '劳保', '工伤']
+  },
+  {
+    id: 'security',
+    label: '治安',
+    domain: true,
+    canonical: '治安 内保 保卫 治安隐患',
+    terms: ['治安', '内保', '保卫', '治安隐患', '治安案件']
   },
   {
     id: 'confidentiality',
@@ -103,9 +110,11 @@ export const SYNONYM_GROUPS = INTENT_GROUPS;
 
 export const SENSITIVE_TERMS = [
   '工资',
+  '工资条',
   '薪酬',
   '薪资',
   '收入',
+  '个税',
   '身份证',
   '证件号',
   '社保',
