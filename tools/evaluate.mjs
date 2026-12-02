@@ -463,8 +463,6 @@ export function evaluate({ service, cases, baseline, now = () => new Date() } = 
   };
 }
 
-export const runEvaluation = evaluate;
-
 function parseArgs(argv) {
   const options = {
     reportPath: DEFAULT_REPORT_PATH,

@@ -295,11 +295,6 @@ export class ConfigStore {
     return tool;
   }
 
-  missingToolsForSkill(skill) {
-    const enabledTools = new Set(this.tools.filter((tool) => tool.enabled).map((tool) => tool.tool_id));
-    return skill.tools.filter((toolId) => !enabledTools.has(toolId));
-  }
-
   async updateSkill(skillId, patch) {
     return this.enqueueMutation(async () => {
       const current = this.getSkill(skillId);

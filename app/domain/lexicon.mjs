@@ -106,8 +106,6 @@ export const INTENT_GROUPS = [
   }
 ];
 
-export const SYNONYM_GROUPS = INTENT_GROUPS;
-
 export const SENSITIVE_TERMS = [
   '工资',
   '工资条',

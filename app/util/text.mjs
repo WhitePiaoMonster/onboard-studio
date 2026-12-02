@@ -62,25 +62,9 @@ export function takeCodePoints(value, max) {
   return chars.slice(0, max).join('');
 }
 
-export function truncateMiddle(value, max = 180) {
-  const text = String(value ?? '').replace(/\s+/g, ' ').trim();
-  if (Array.from(text).length <= max) return text;
-  const chars = Array.from(text);
-  return `${chars.slice(0, max - 1).join('')}…`;
-}
-
 export function containsAny(text, terms) {
   const normalized = normalizeText(text);
   return terms.some((term) => normalized.includes(normalizeText(term)));
-}
-
-export function countMatches(text, terms) {
-  const normalized = normalizeText(text);
-  let count = 0;
-  for (const term of terms) {
-    if (normalized.includes(normalizeText(term))) count += 1;
-  }
-  return count;
 }
 
 export function toIsoDate(value) {
