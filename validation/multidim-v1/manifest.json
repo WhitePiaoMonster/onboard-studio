@@ -1,0 +1,67 @@
+{
+  "checkpoint": "8a695d1efdf680f0669b26ef6536609d5bd06498",
+  "date": "2026-11-15",
+  "product_changes_this_test_round": false,
+  "files": {
+    "README.md": {
+      "bytes": 3148,
+      "sha256": "5d1f7abe4b6394c69601e26677df8dfcf2b3247717cb6c54d8f6a6c443c12ec0"
+    },
+    "api-plan.json": {
+      "bytes": 3322,
+      "sha256": "1e233fea2cef4a0b525c7bccf8ce2dc9ad44b28c646b0b35d39d92434ceb1196"
+    },
+    "api-report.json": {
+      "bytes": 2072802,
+      "sha256": "b772a2aedf2feb3a2dae23b6271d40b9ec950de45b5abfa08ee191d17bdfc3ed"
+    },
+    "api-review.md": {
+      "bytes": 2967,
+      "sha256": "423e78fa756d2eabde9ff2d749edd7598f17b9f0cde671ce64e305826dc49162"
+    },
+    "api-runner.mjs": {
+      "bytes": 11753,
+      "sha256": "bf71c284268afa3cc095f1142634f3f18281b8bb1abe450bdb5d762aba4e21c0"
+    },
+    "api-summary.json": {
+      "bytes": 1873,
+      "sha256": "091e77f6010f4523dc63460d643b295579e0b883dbdf85d837b4789eea2849b2"
+    },
+    "baseline-tests.json": {
+      "bytes": 406,
+      "sha256": "3d9e4164f3148b5306b240f3af3930530e604d5e5ea4338daf145b84c3ec106b"
+    },
+    "design.md": {
+      "bytes": 4602,
+      "sha256": "775f2846b1b88bd710a81e19144c76c187972b48d4875fa5fcb8aef42e0e16d1"
+    },
+    "execution-fixture.json": {
+      "bytes": 11897,
+      "sha256": "f5276d23fb16c01a3b4ba2b10796ef9a0851b724e4f20879c20b97e132283b05"
+    },
+    "questions-report.json": {
+      "bytes": 95170,
+      "sha256": "e38321bdd0ef71eb0c41b78b0f24b48e3993a84cf741d0ff73e848fd61c80fd9"
+    },
+    "questions.json": {
+      "bytes": 24987,
+      "sha256": "e598ab29689ef8e89d2b129737572e8bbf2563ee4937ff5480492538d4ea7a96"
+    },
+    "questions.sha256": {
+      "bytes": 65,
+      "sha256": "3d1d32a823dead999024283d0de32a684d76c64d477cca72e32b038d3b725df4"
+    },
+    "semantic-review.json": {
+      "bytes": 85157,
+      "sha256": "e93fef9626313bc6c5e4d5f8789161d48f1838ceda144b1d3a7acbbcc8ac79e7"
+    },
+    "semantic-review.md": {
+      "bytes": 4029,
+      "sha256": "939d9c800f22bc35094a09d43b3da9a23e6668f54242e5b218b4a4c8083dbe61"
+    },
+    "test-design-caveats.md": {
+      "bytes": 5050,
+      "sha256": "34fa230059b6f98f75ea27850d58c98f97eec1e800336591593919b2854b769c"
+    }
+  }
+}

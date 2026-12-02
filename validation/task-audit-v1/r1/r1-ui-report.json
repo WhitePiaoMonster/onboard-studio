@@ -1,0 +1,141 @@
+{
+  "candidate": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-task-audit-v1-r1",
+  "checkpoint": "8a695d1efdf680f0669b26ef6536609d5bd06498",
+  "executedAt": "2026-11-16 (original 5 UI and first quiz smoke), 2026-11-17 (quiz reconfirmation and sealing)",
+  "browser": "真实Microsoft Edge，CUA extension；locator交互与只读DOM观察；非模拟DOM/静态搜索",
+  "host": "http://127.0.0.1:49334",
+  "runtime": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\task-audit-v1\\runs\\r1-ui-1794838298966\\fixture\\runtime",
+  "results": [
+    {
+      "id": "UI01",
+      "status": "pass",
+      "actual": "默认空姓名、未勾选；关联演示姓名label、必填aria-required与合成姓名提示；用户主动填入林晓并操作键盘End，未自动代签",
+      "evidence": [
+        "r1-ui-observations.json:UI01-initial",
+        "ui02-empty-blocked.png"
+      ]
+    },
+    {
+      "id": "UI02",
+      "status": "pass",
+      "actual": "主动勾选后空名/纯空白点击提交均显示请输入合成演示姓名，空白不能提交；任务仍可操作，未发出POST；合法输入后才产生第一条POST",
+      "evidence": [
+        "r1-ui-observations.json:UI02-empty/UI02-spaces",
+        "r1-ui-http.json",
+        "ui02-empty-blocked.png"
+      ]
+    },
+    {
+      "id": "UI03",
+      "status": "pass",
+      "actual": "手动输入林晓提交D1-05，真实HTTP200 pending_hr_confirmation；UI待HR，reload后再开任务仍待HR",
+      "evidence": [
+        "r1-ui-observations.json:UI03-pending/UI03-after-refresh",
+        "r1-ui-http.json",
+        "ui03-sign-pending.png"
+      ]
+    },
+    {
+      "id": "UI04",
+      "status": "pass",
+      "actual": "演示HR panel明确非真实审批；D1-05批准HTTP200 completed，D1-09带原因驳回HTTP200 rejected；日志业务详情可见动作/前后状态/时间/演示actor/员工/trace/eventid与原因，非仅raw JSON",
+      "evidence": [
+        "r1-ui-observations.json:UI04-approved/UI04-rejected/UI04-reject-audit/UI04-approve-audit",
+        "r1-ui-http.json",
+        "ui04-reject-audit.png",
+        "ui04-approve-audit.png"
+      ]
+    },
+    {
+      "id": "UI05",
+      "status": "pass",
+      "actual": "W1-01普通阅读无textbox姓名输入，原有checkbox确认完成；HTTP200 completed且body无signed_name；reload仍completed",
+      "evidence": [
+        "r1-ui-observations.json:UI05-read-initial/UI05-read-completed/UI05-read-refresh",
+        "r1-ui-http.json"
+      ]
+    }
+  ],
+  "summary": {
+    "pass": 5,
+    "fail": 0,
+    "not_run": 0
+  },
+  "additionalQuiz": {
+    "id": "UI-ADD-QUIZ01",
+    "status": "fail",
+    "excludedFromOriginalRates": true,
+    "packet": "r1-quiz-failure-packet.json"
+  },
+  "httpEvidence": [
+    {
+      "evidenceIndex": 6,
+      "path": "/api/tasks/D1-05",
+      "request": {
+        "employee_id": "E001",
+        "action": "complete",
+        "confirmed": true,
+        "signed_name": "林晓"
+      },
+      "status": 200,
+      "resultTask": "pending_hr_confirmation"
+    },
+    {
+      "evidenceIndex": 13,
+      "path": "/api/tasks/D1-05",
+      "request": {
+        "employee_id": "E001",
+        "action": "approve"
+      },
+      "status": 200,
+      "resultTask": "completed"
+    },
+    {
+      "evidenceIndex": 14,
+      "path": "/api/tasks/D1-09",
+      "request": {
+        "employee_id": "E001",
+        "action": "complete",
+        "confirmed": true,
+        "signed_name": "林晓"
+      },
+      "status": 200,
+      "resultTask": "pending_hr_confirmation"
+    },
+    {
+      "evidenceIndex": 15,
+      "path": "/api/tasks/D1-09",
+      "request": {
+        "employee_id": "E001",
+        "action": "reject",
+        "reason": "演示材料待补充"
+      },
+      "status": 200,
+      "resultTask": "rejected"
+    },
+    {
+      "evidenceIndex": 17,
+      "path": "/api/tasks/W1-01",
+      "request": {
+        "employee_id": "E001",
+        "action": "complete",
+        "confirmed": true
+      },
+      "status": 200,
+      "resultTask": "completed"
+    }
+  ],
+  "integrity": {
+    "after": {
+      "at": "2026-11-17T01:11:10.239Z",
+      "filesVerified": 105,
+      "mismatches": []
+    },
+    "plans": {
+      "acceptance-plan.json": "5350fcb031dd0228f7f1b897f69a9e5b9f4b5ee8b075d7af455284d7d2661f4c",
+      "ui-acceptance.md": "8697a9cc3329dda38d525730989b78e3dae7075c90665a512df18d8a7bdd9abe",
+      "ui-quiz-addendum.md": "173e02cc1bccce04c3a3d7fe556392e98ad314127cbe0108d08bd28ca6faebfb"
+    }
+  },
+  "scopeBoundary": "同平台独立角色非外部认证。真实认证、RBAC、SSO不在范围且仍未解决。此报告为r1实测，未来候选不得改写本结果。API21/21保留原r1-api-report.json，无故不重跑。"
+}

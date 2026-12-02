@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "review_id": "signature-visibility-v1",
+  "frozen_on": "2026-11-17",
+  "reviewer": "independent-agent-walkthrough_review",
+  "scope": "W-APP-01/02员工详情的已脱敏驳回原因、只读演示签收姓名/时间，以及驳回至少2字符文案。未参与实现，冻结后等候选，不提前运行。",
+  "baseline": {
+    "read": ["交付/onboard-studio/docs/19-ai-walkthrough-findings.md", "交付/onboard-studio/docs/runtime-api.md"],
+    "original_zip_sha256": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "accepted_contract": "合法sign complete须confirmed:true与trim后1–80码点signed_name，写signed_name/signed_at，需HR仍pending_hr_confirmation。原因后端脱敏。任务状态/事件同一原子写。演示角色不等于登录授权。",
+    "untouched": ["原ZIP", "原预演和r1/r2/r3评审", "旧题", "候选源码", "冻结标准"]
+  },
+  "execution_rules": [
+    "候选到位后先锁定manifest/文件SHA与环境；只在D盘当前工作区新runtime和自建localhost服务、自己的Edge测试tab操作；不操作用户其他页。",
+    "首选真实Edge，遵守已读computer-use技能及browser-use文档；开始时说明范围。若浏览器不可用，记录具体阻断，HTTP不能冒充UI通过。",
+    "主链真实UI提交；API/隔离JSON仅用于technical_setup或只读核对，逐项标明，预置不计UI提交成功。旧字段与异常字段可用独立fixture runtime，启动前完成配置，不在线改产品。",
+    "保留可复核AX文本或截图，以及HTTP响应/隔离状态与事件证据；每步标实际模式。恶意字符串只用无外传/无破坏的合成标记。",
+    "无真实数据、真人表、联系人邀请、Issue创建、提交推送；不引入在线模型；结束关闭自己的测试tab及服务并保留证据。",
+    "通过需所有必需UI检查真实观察且HTTP/静态辅证一致；未运行记未验证，不以实现者宣称代替实测。不因候选失败修改标准。"
+  ],
+  "cases": [
+    {"id":"V01","title":"全新任务不造证据","required_mode":"UI","setup":"新runtime的E001；依赖可用UI完成或明确technical_setup。打开需HR签收如D1-09。","expect":"姓名输入默认空，不从档案/缓存自动填入；不显示伪造姓名/当前时间，缺签收证据明确空态或明确未签收；展示合成演示和非身份核验/签章边界。","support":"只读GET tasks确认无signed_name/signed_at"},
+    {"id":"V02","title":"合法签收待审证据","required_mode":"UI","action":"输入明显合成姓名甲、勾选、主动提交，关闭重开并刷新。","expect":"pending_hr_confirmation，显示后端实际去首尾空白姓名和signed_at的等价时间，只读证据不是输入框；时间含可理解格式且不猜当前时刻；未误称已批准/已完成。","support":"GET tasks与保存状态逐字段对照，事件submit前后状态"},
+    {"id":"V03","title":"HR驳回校验与批准独立","required_mode":"UI + HTTP辅证","action":"待审面板检查原因文案与驳回输入；分别尝试空、1字原因，再输入有效原因。另在重提后的批准分支保持原因空点击批准。","expect":"文案明确驳回原因至少2字符，不再标可选；空/1字驳回不能成功或UI按钮禁用，状态/成功事件不变；合法原因可驳回；批准无原因可成功，不应被驳回约束错误拦截。","support":"HTTP独立验证空/1字拒绝与有效原因接受；必须区分UI阻止发送和服务端400"},
+    {"id":"V04","title":"员工直接读原因与脱敏文本安全","required_mode":"UI + HTTP/静态辅证","action":"有效原因包含合成手机号13800000001及无外传HTML标记如<b>合成标记</b>，由UI提交驳回；员工关闭重开详情。","expect":"具体已脱敏原因在员工详情直接可读，不必找日志；与后端hr_reason一致，原始手机号不可见；HTML标记当文本，无生成b/脚本/事件节点或执行；长原因不破坏详情可读性。","support":"GET tasks/logs对照，DOM只读查询验证为文本而非新元素；静态看输出转义路径。若危险姓名输出也须同样转义"},
+    {"id":"V05","title":"重提不代签与旧原因语义","required_mode":"UI","action":"在被驳回详情查看旧只读证据及原因；重提姓名输入保持空。手动输入不同合成姓名乙、勾选重提。","expect":"旧证据可作为上次证据标明但不得自动填入重提输入；无姓名不能提交。重提pending后证据姓名/时间来自本次后端，时间符合本次操作（允许同秒显示但原始值需一致）；旧驳回原因消失或明确历史，不能仍被呈现当前待处理反馈。","support":"只读HTTP比较第一次/重提后的signed_name/signed_at、hr_reason状态及resubmit事件"},
+    {"id":"V06","title":"批准后仍可复核证据","required_mode":"UI","action":"重提后原因空批准，刷新后再开详情与执行日志。","expect":"completed；保留本次真实演示签收姓名/时间只读展示，不用HR确认时间替换签收时间；四事件submit/reject/resubmit/approve、员工、任务和演示角色可追溯；边界标签保留。","support":"GET tasks/logs对照signed_at/hr_confirmed_at及事件链"},
+    {"id":"V07","title":"旧数据缺失和异常空态","required_mode":"UI，fixture为technical_setup","setup":"在独立runtime准备schema1无task_events旧记录；至少覆盖completed/pending签收全缺字段、仅姓名、仅时间、姓名空白、无效时间字符串、rejected无hr_reason；若有类型异常则记录实际受控显示。","expect":"缺字段显示未记录/无可用证据/等价清楚空态，不猜姓名或当前时间，不出现Invalid Date/NaN；部分字段可显示真实已存值并明确另一项缺失；无原因不编造说明。旧状态与应用不崩溃。","support":"保存fixtures与只读响应，明确均非UI签收生成；不以伪造数据证明真实签署"},
+    {"id":"V08","title":"员工切换隔离","required_mode":"UI","action":"同一tab E001已有证据后切E002打开同一签收，再切回E001。","expect":"E002无E001姓名/时间/原因，输入空；切回E001仍正确，不能因modal或缓存串显示。","support":"只读GET不同employee_id状态对比"},
+    {"id":"V09","title":"阅读轻烟测","required_mode":"UI","action":"选择一项未完成read任务，核对可用说明、勾选并提交/刷新。","expect":"read不新增签收姓名必填或HR驳回要求，正常completed与刷新保留，无伪造签收证据区。","support":"GET tasks确认"},
+    {"id":"V10","title":"测验轻烟测","required_mode":"UI，前置可technical_setup","action":"用新runtime/UI或明确HTTP预置解锁W1-06，真实UI三题分别选择后提交。","expect":"每题选项互斥、跨题选择保留；合法三题提交仍能执行；通过时completed，不通过则明确未通过及未完成，失败不可冒称通过；无签收姓名/驳回字段误加。","support":"GET tasks核分数/尝试与状态，前置不计UI成功；此项只必要轻烟测，不重跑旧全量"}
+  ],
+  "evidence_files": ["candidate-integrity.json", "ui-observations.md或json", "http-evidence.json", "fixture说明与隔离runtime", "review.json", "review.md"],
+  "decision_boundary": "Go只表示本轮合成数据本地演示UI变更通过独立技术验收，不是人类UAT、真实RBAC、自审批修复、身份核验、电子签章、OA或HR制度有效性批准。",
+  "freeze_policy": "本计划冻结后不得覆盖；必要新增检查单独附录说明，不降低原标准。"
+}

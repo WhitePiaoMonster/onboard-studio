@@ -1,0 +1,203 @@
+{
+  "mode": "document-and-arithmetic-review-only",
+  "human_data_present": false,
+  "checks": [
+    {
+      "name": "7 frozen candidate hashes",
+      "passed": true,
+      "actual": [
+        {
+          "path": "docs/18-hr-employee-walkthrough.md",
+          "expected": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+          "actual": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/README.md",
+          "expected": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061",
+          "actual": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/participant-tasks.md",
+          "expected": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b",
+          "actual": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+          "expected": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af",
+          "actual": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/observation-template.json",
+          "expected": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb",
+          "actual": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+          "expected": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189",
+          "actual": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+        },
+        {
+          "path": "validation/user-walkthrough-v1/decision-template.md",
+          "expected": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59",
+          "actual": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+        }
+      ]
+    },
+    {
+      "name": "original archive SHA",
+      "passed": true,
+      "actual": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609"
+    },
+    {
+      "name": "human template empty and mode null",
+      "passed": true,
+      "actual": {
+        "participants": [],
+        "observations": [],
+        "mode": null,
+        "human_data_present": false
+      }
+    },
+    {
+      "name": "all 9 HR checklist rows pending",
+      "passed": true,
+      "actual": 9
+    },
+    {
+      "name": "empty denominator N/A",
+      "passed": true,
+      "actual": {
+        "denominator": 0,
+        "rate": null
+      }
+    },
+    {
+      "name": "success/help/interrupted 1 of 3",
+      "passed": true,
+      "actual": {
+        "denominator": 3,
+        "numerator": 1
+      }
+    },
+    {
+      "name": "knowledge excluded, interruption included",
+      "passed": true,
+      "actual": {
+        "all_attempted": 3,
+        "operation_denominator": 2
+      }
+    },
+    {
+      "name": "E8 2 child judgments, 1 task, 0 operation denominator",
+      "passed": true,
+      "actual": {
+        "child_records": 2,
+        "task_units": 1,
+        "operation_denominator": 0
+      }
+    },
+    {
+      "name": "elapsed includes help; active arithmetic",
+      "passed": true,
+      "actual": {
+        "elapsed": 600000,
+        "rest": 60000,
+        "technical": 30000,
+        "help": 120000,
+        "active": 390000
+      }
+    },
+    {
+      "name": "guide E4 lookup returns source section",
+      "passed": false,
+      "actual": {
+        "actual_hits": 0,
+        "expected_hits": 1,
+        "blocking_finding": "R2-02"
+      }
+    },
+    {
+      "name": "candidate and archive unchanged during review",
+      "passed": true,
+      "actual": {
+        "archive_before": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+        "archive_after": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609"
+      }
+    }
+  ],
+  "hashes_before": [
+    {
+      "path": "docs/18-hr-employee-walkthrough.md",
+      "expected": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+      "actual": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/README.md",
+      "expected": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061",
+      "actual": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/participant-tasks.md",
+      "expected": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b",
+      "actual": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+      "expected": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af",
+      "actual": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/observation-template.json",
+      "expected": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb",
+      "actual": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+      "expected": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189",
+      "actual": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/decision-template.md",
+      "expected": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59",
+      "actual": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+    }
+  ],
+  "hashes_after": [
+    {
+      "path": "docs/18-hr-employee-walkthrough.md",
+      "expected": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+      "actual": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/README.md",
+      "expected": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061",
+      "actual": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/participant-tasks.md",
+      "expected": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b",
+      "actual": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+      "expected": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af",
+      "actual": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/observation-template.json",
+      "expected": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb",
+      "actual": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+      "expected": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189",
+      "actual": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/decision-template.md",
+      "expected": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59",
+      "actual": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+    }
+  ],
+  "ui_rerun": false
+}

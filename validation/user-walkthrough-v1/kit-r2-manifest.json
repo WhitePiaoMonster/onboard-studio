@@ -1,0 +1,38 @@
+{
+  "job_id": "onboarding-walkthrough-kit-v2-20261117",
+  "date": "2026-11-17",
+  "mode": "agent-rehearsal",
+  "candidate": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\user-walkthrough-v1\\kit-r2",
+  "files": [
+    {
+      "path": "docs/18-hr-employee-walkthrough.md",
+      "sha256": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/README.md",
+      "sha256": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/participant-tasks.md",
+      "sha256": "2ba62b1fcc45f7739bfa93be4a110c8ee770b2efe53bcb362fa7c6347c4d686b"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+      "sha256": "1eace2a8010de88072d33c6f96d3ad135979354526c2733bba007eec328587af"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/observation-template.json",
+      "sha256": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+      "sha256": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/decision-template.md",
+      "sha256": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+    }
+  ],
+  "protected_product_files_unchanged": 105,
+  "target_archive_sha256": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609"
+}

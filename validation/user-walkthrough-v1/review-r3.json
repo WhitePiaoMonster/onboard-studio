@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-17",
+  "candidate": "kit-r3",
+  "review_mode": "targeted-document-review",
+  "actual_walkthrough_mode": "agent-rehearsal",
+  "human_data_present": false,
+  "decision": "PASS: 合成数据形成性走查准备材料通过；独立AI预演已完成。不是对外展示授权、真人UAT、HR制度确认、产品缺口修复或生产批准。",
+  "plan_sha256": "989c180db9bb1e6ac3f43abfabeadd6c4258c07c52d03356576a9332734abb86",
+  "review_scope": "仅核r2→r3两处文档diff、原口径继承与条文定位命令实际复验；未打开UI、未重跑主链/旧测试、未扩大范围。",
+  "resolved_blockers": [
+    {"id":"R2-01","status":"pass","evidence":"participant E5第44行现为需要单位后续确认的签收任务，和facilitator E5/H1的待HR链一致，无任务ID/菜单/按钮提示。"},
+    {"id":"R2-02","status":"pass","evidence":"从r3指南提取原样只读Node命令，在原ZIP新解压库独立执行exit0，返回DOC-02/DOC-02-S07/source_ref第三十一条及真实text，含不可叠加与不得超过2次；lookup-r3-independent.json。"}
+  ],
+  "inherited_checks": "R01–R11按冻结计划，通过r1真实Edge证据+r2已通过的材料/算例检查+r3两项关闭组合满足；不是在r3重新全量执行。",
+  "inheritance": {
+    "actual_ui": "agent-rehearsal.json：E001 D1-03→D1-09签收→驳回→重提→批准→日志，额外E4。",
+    "not_run": "继承原完整未跑清单，包括E6/E7/E8/H4真实HR判断/H5/A1/D1-04→D1-05/其他员工隔离；不声称13项全跑。",
+    "r2_materials": "其余5份文件逐字节与r2相同；两份变化仅E5目标段与E4只读定位说明/命令，去重/分层/E8/空数据/时长/熟悉度/保管/Go边界口径继承。",
+    "human_template": "mode=null，human_data_present=false，participants/observations=[]；HR清单待确认沿用未改文件。",
+    "history": "review.json/review.md r1 NoGo及review-r2.json/md r2 NoGo、原AI记录均保留未改。"
+  },
+  "integrity": {
+    "candidate": "7文件实算匹配kit-r3-manifest.json；前后相同，详doc-check-r3.json hashes_before/after。",
+    "archive_sha256_before": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "archive_sha256_after": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "product": "105产品文件与r6不变由负责人提供证据；此轮未重复产品比较。"
+  },
+  "targeted_machine_checks": {"passed":7,"total":7,"path":"doc-check-r3.json","note":"文档复核数量，不是人类指标或R01-R11的新一轮全测。"},
+  "docs19": "此前事实核查通过；建议未实施的措辞准确。负责人应按实际本结论更新最后材料状态并链接真实报告路径；产品建议继续待实施/待HR输入，不称已修复。",
+  "open_boundaries": ["真人未安排", "HR制度有效性/映射/责任待确认", "证据保管角色与留存安排待确认", "对外展示授权未给出", "真实数据试点与生产门槛未满足", "本轮不引入在线模型或联系任何人"],
+  "files_changed_by_reviewer": ["check-r3.mjs", "doc-check-r3.json", "lookup-r3-independent.json", "review-r3.json", "review-r3.md"]
+}

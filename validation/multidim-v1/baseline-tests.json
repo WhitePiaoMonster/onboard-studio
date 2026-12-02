@@ -1,0 +1,14 @@
+{
+  "checkpoint": "8a695d1efdf680f0669b26ef6536609d5bd06498",
+  "command": "node --test --test-isolation=none tests/*.test.mjs",
+  "first_sandbox": {
+    "pass": 58,
+    "fail": 1,
+    "cause": "HTTP fetch EACCES 127.0.0.1; environment restriction"
+  },
+  "authorized_loopback_rerun": {
+    "pass": 59,
+    "fail": 0
+  },
+  "source": "Observed owner execution; not independently designed new test cases"
+}

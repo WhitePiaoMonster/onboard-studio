@@ -1,0 +1,49 @@
+{
+  "at": "2026-11-17T01:16:56.787Z",
+  "files": [
+    {
+      "file": "quiz-completed.png",
+      "sha256": "55be71f496fa8e6ce28960190799de9f31e4310508a06e773a690e37e0be3e6a"
+    },
+    {
+      "file": "quiz-three-selected.png",
+      "sha256": "1d3fe1e9f6dd4dd83375b54f9ffc0ce2d7ed5bfa306ac42d0346eed73e9e66aa"
+    },
+    {
+      "file": "r5-after-integrity.json",
+      "sha256": "aa4bd29d86f666bf98fbbf66e9ae8804416bee2270f6eb1c606dc6ee98cddbf9"
+    },
+    {
+      "file": "r5-before-integrity.json",
+      "sha256": "4f08aa653a57c2df8c836a2b2b3d6e3ec50200a8d408c486662f46521fd07bd7"
+    },
+    {
+      "file": "r5-browser-observations.json",
+      "sha256": "f0f5e5f31679d460c7bc3e395d492ec916e8dd8772bf5da97323f1971718c340"
+    },
+    {
+      "file": "r5-browser-report.json",
+      "sha256": "c1ade8234f76969cebf59634aced48aef0f096a24ace3330301e64a9382a0575"
+    },
+    {
+      "file": "r5-setup-http.json",
+      "sha256": "3815e33946b6b8330622cc02ca4a86cfd1af9f63ce15c34af9b1aecb603b023b"
+    },
+    {
+      "file": "r5-ui-http.json",
+      "sha256": "8b5341d3bce16e62338062d7f83edf51eedad604d1a406e07ffd4572556b0440"
+    },
+    {
+      "file": "r5-ui-review.md",
+      "sha256": "9c49cf5e2e64f4893a67288aa565ab783db214b56e87c7dfa47735c5495bf215"
+    },
+    {
+      "file": "r5-ui-service.json",
+      "sha256": "238a4e43f384e5f8423e4130a9ec9b4a006facfd33eed63415f282fe2c384e09"
+    },
+    {
+      "file": "sign-pending.png",
+      "sha256": "479092c66e1b0470cc2813dd07d2c1f33b693dc0b745d6ffde1828493907bbe6"
+    }
+  ]
+}

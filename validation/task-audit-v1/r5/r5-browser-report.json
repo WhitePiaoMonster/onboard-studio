@@ -1,0 +1,90 @@
+{
+  "candidate": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-combined-v1-r5",
+  "actualR5": {
+    "quiz": {
+      "status": "pass",
+      "questions": 3,
+      "simultaneousSelections": [
+        1,
+        0,
+        1
+      ],
+      "httpStatus": 200,
+      "request": {
+        "employee_id": "E001",
+        "action": "complete",
+        "answers": [
+          {
+            "question_id": "Q1",
+            "answer_index": 1
+          },
+          {
+            "question_id": "Q2",
+            "answer_index": 0
+          },
+          {
+            "question_id": "Q3",
+            "answer_index": 1
+          }
+        ]
+      },
+      "result": {
+        "status": "completed",
+        "attempts": 1,
+        "note": "HTTP task view does not expose score; pass asserted from completed state and complete submitted answers"
+      },
+      "httpEvidenceIndex": 6
+    },
+    "signSmoke": {
+      "status": "pass",
+      "httpStatus": 200,
+      "request": {
+        "employee_id": "E001",
+        "action": "complete",
+        "confirmed": true,
+        "signed_name": "林晓"
+      },
+      "result": {
+        "status": "pending_hr_confirmation",
+        "signed_name": "林晓"
+      },
+      "httpEvidenceIndex": 7
+    }
+  },
+  "summary": {
+    "pass": 2,
+    "fail": 0,
+    "not_run": 0
+  },
+  "inheritedR1": {
+    "api": "21/21 measured on audit r1; not rerun in r5",
+    "originalUi": "5/5 measured on audit r1; not all rerun in r5",
+    "basis": "Only policy.mjs, tests/policy.test.mjs, public/app.js changed; app.js diff only quizBlock grouping. Task/server/runtime and sign UI branch unchanged.",
+    "originalQuizFailure": "r1 stays failed; r5 pass is separate re-verification"
+  },
+  "integrity": {
+    "before": "r5-before-integrity.json",
+    "after": {
+      "at": "2026-11-17T01:16:56.777Z",
+      "filesVerified": 105,
+      "mismatches": [],
+      "plans": {
+        "acceptance-plan.json": "5350fcb031dd0228f7f1b897f69a9e5b9f4b5ee8b075d7af455284d7d2661f4c",
+        "ui-acceptance.md": "8697a9cc3329dda38d525730989b78e3dae7075c90665a512df18d8a7bdd9abe",
+        "ui-quiz-addendum.md": "173e02cc1bccce04c3a3d7fe556392e98ad314127cbe0108d08bd28ca6faebfb"
+      },
+      "serviceStop": {
+        "pid": 29664,
+        "method": "Stop-Process exact owned PID after verifying process name node; stdin was closed",
+        "stopped": true,
+        "networkError": "ECONNREFUSED"
+      }
+    }
+  },
+  "freshIsolation": {
+    "runtime": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\task-audit-v1\\runs\\r5-ui-1794877994999\\fixture\\runtime",
+    "freshInitialTasksVerified": true,
+    "setupEvidence": "r5-setup-http.json"
+  },
+  "realRbac": "Not tested; not fixed"
+}

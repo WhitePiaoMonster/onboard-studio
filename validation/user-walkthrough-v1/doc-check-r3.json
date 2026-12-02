@@ -1,0 +1,125 @@
+{
+  "mode": "targeted-document-review",
+  "human_data_present": false,
+  "ui_rerun": false,
+  "hashes_before": [
+    {
+      "path": "docs/18-hr-employee-walkthrough.md",
+      "expected": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+      "actual": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/README.md",
+      "expected": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061",
+      "actual": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/participant-tasks.md",
+      "expected": "b6cef465327d62dfc629ae0e99228b7aaa5e33c2a58e0deb3a1296c721bf9082",
+      "actual": "b6cef465327d62dfc629ae0e99228b7aaa5e33c2a58e0deb3a1296c721bf9082"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+      "expected": "acfd20a784054f00aaed545b101dc74d1e01f51e024a2ea7fee583c348a91f0a",
+      "actual": "acfd20a784054f00aaed545b101dc74d1e01f51e024a2ea7fee583c348a91f0a"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/observation-template.json",
+      "expected": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb",
+      "actual": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+      "expected": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189",
+      "actual": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/decision-template.md",
+      "expected": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59",
+      "actual": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+    }
+  ],
+  "hashes_after": [
+    {
+      "path": "docs/18-hr-employee-walkthrough.md",
+      "expected": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+      "actual": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/README.md",
+      "expected": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061",
+      "actual": "a04db002099c096798b697d5de973f725b8f95db8ca131afca2ac67258b42061"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/participant-tasks.md",
+      "expected": "b6cef465327d62dfc629ae0e99228b7aaa5e33c2a58e0deb3a1296c721bf9082",
+      "actual": "b6cef465327d62dfc629ae0e99228b7aaa5e33c2a58e0deb3a1296c721bf9082"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/facilitator-guide.md",
+      "expected": "acfd20a784054f00aaed545b101dc74d1e01f51e024a2ea7fee583c348a91f0a",
+      "actual": "acfd20a784054f00aaed545b101dc74d1e01f51e024a2ea7fee583c348a91f0a"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/observation-template.json",
+      "expected": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb",
+      "actual": "e5bab4b2a9a17d5aca5d33e2c07af6841b6a6f164947418bd0bc6f60a8d7b3bb"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/hr-confirmation.md",
+      "expected": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189",
+      "actual": "6525a2322ce7ed2a18763d288bcf5cbcadf5aa28abc39f155ef7839a26a79189"
+    },
+    {
+      "path": "validation/user-walkthrough-v1/decision-template.md",
+      "expected": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59",
+      "actual": "8379599616ab0a76536d51b8e09c97079a864d6eb47a38e9322055d4cc50bf59"
+    }
+  ],
+  "checks": [
+    {
+      "name": "7 candidate files match frozen manifest",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "name": "only participant and facilitator changed",
+      "passed": true,
+      "actual": [
+        "validation/user-walkthrough-v1/participant-tasks.md",
+        "validation/user-walkthrough-v1/facilitator-guide.md"
+      ]
+    },
+    {
+      "name": "E5 requires organization subsequent confirmation",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "name": "exact candidate lookup works on original extracted package",
+      "passed": true,
+      "actual": {
+        "exit_code": 0,
+        "stderr": ""
+      }
+    },
+    {
+      "name": "inherited human template remains empty",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "name": "candidate hashes unchanged before/after",
+      "passed": true,
+      "actual": null
+    },
+    {
+      "name": "original ZIP SHA unchanged",
+      "passed": true,
+      "actual": {
+        "before": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+        "after": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609"
+      }
+    }
+  ]
+}

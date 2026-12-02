@@ -1,0 +1,32 @@
+{
+  "at": "2026-11-17T01:27:08.9388666Z",
+  "scope": "Only independently created r1/r5 loopback test services; no acceptance reruns",
+  "r1": {
+    "url": "http://127.0.0.1:49334",
+    "candidate": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-task-audit-v1-r1",
+    "runtimeDir": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\task-audit-v1\\runs\\r1-ui-1794838298966\\fixture\\runtime",
+    "listenerCount": 0,
+    "listeners": [],
+    "matchingTestProcessCount": 1,
+    "matchingTestProcesses": [
+      {
+        "ProcessId": 12692,
+        "Name": "node.exe",
+        "CommandLine": "\"C:\\Program Files\\WindowsApps\\OpenAI.CodexPrimaryRuntime.v26-1112-737-0_26.1112.737.0_x64__3k8sg7r9htsxt\\dependencies\\node\\bin\\node.exe\" .verification/task-audit-v1/r1-ui-server.mjs"
+      }
+    ],
+    "action": "No listener on 49334; command-matching node PID 12692 remains, but port/runtime association cannot be confirmed. Per ownership rule, left process untouched.",
+    "ownershipRule": "Stop only when PID, command line, port, candidate and isolated runtime ownership all confirmed",
+    "portCrossCheck": "Get-NetTCPConnection explicitly reports no matching Listen object; netstat -ano -p tcp has no 49334 entry.",
+    "unresolvedOwnership": "Command line matches test script, but the process exposes no original listening port; exact current candidate/runtime binding not proven."
+  },
+  "r5": {
+    "url": "http://127.0.0.1:54049",
+    "ownedPid": 29664,
+    "listenerCount": 0,
+    "alreadyStoppedInPriorStep": true
+  },
+  "edgeWindows": "Not closed or modified",
+  "productFiles": "Not modified",
+  "anyProcessStoppedThisCleanup": false
+}

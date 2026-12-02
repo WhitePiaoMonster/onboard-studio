@@ -1,0 +1,30 @@
+{
+  "id": "UI-ADD-QUIZ01",
+  "status": "fail",
+  "classification": "Separately frozen additional quiz smoke; excluded from original 5 UI and 21 API rates",
+  "candidate": ".verification/candidate-task-audit-v1-r1",
+  "browser": "Real Microsoft Edge via CUA browser extension",
+  "employee": "E001 synthetic 林晓",
+  "task": "W1-06 安全基础测验",
+  "questionCount": 3,
+  "precondition": "D1-08 and W1-05 completed through real HTTP in isolated runtime; quiz available",
+  "steps": [
+    "Open 我的入职计划 → 安全基础测验",
+    "Select Q1 B.24学时; observe Q1 selected",
+    "Select Q2 A.直接上级; observe Q1 cleared and only Q2 selected",
+    "Select Q3 B.立即停工撤人并上报; observe Q1/Q2 cleared and only Q3 selected",
+    "Click 提交答案"
+  ],
+  "expected": "All 3 questions retain one independent selected option; page submits complete answers and shows scored task result",
+  "actual": "Each later selection clears previous question. Submission shows 请先回答第 1 题。; task remains available; no POST /api/tasks/W1-06 sent",
+  "firstObserved": "2026-11-16",
+  "reconfirmed": "2026-11-17",
+  "evidence": [
+    "r1-ui-observations.json steps UI-ADD-QUIZ01-q1/q2/q3/submit",
+    "r1-resumed-quiz-observations.json",
+    "quiz-multiple-selection-failure.png",
+    "quiz-reconfirmed-20261117.png",
+    "r1-ui-http.json (no quiz POST)"
+  ],
+  "scope": "No product edits; genuine UI failure, not API scoring failure; do not treat RBAC as fixed"
+}

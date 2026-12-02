@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "review_id": "user-walkthrough-v1",
+  "frozen_on": "2026-11-17",
+  "reviewer": "independent-agent-walkthrough_review",
+  "independence": "未参与实现；同平台角色隔离，不是外部认证。已读既有验收与walkthrough，不能将自身预走查称为完全无既有知识的未见测试。",
+  "scope": "仅评审合成数据形成性HR/新员工走查准备包；真人尚待确认。",
+  "baseline": {
+    "repository": "交付/onboard-studio",
+    "archive": "交付/本地展示包-20261117/onboard-studio-0.2.0.zip",
+    "archive_sha256": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "read_before_freeze": ["docs/17-task-audit-package-acceptance.md", "validation/walkthrough.md", "docs/runtime-api.md", "交付/本地展示包-20261117/manifest.json"],
+    "constraints": ["不改产品、既有题集、原ZIP", "不重跑旧全量测试", "不发送邀请或消息、不创建Issue、不提交推送", "只使用合成数据与隔离localhost服务和自己的测试tab"]
+  },
+  "sequence": [
+    "等待根agent提供DeepSeek候选文档路径；此前不读候选、不运行候选",
+    "锁定候选文件哈希；先只读参与者任务与包启动说明，记录已有知识与熟悉度限制",
+    "首选真实Edge；使用前读computer-use技能并说明操作范围。浏览器不可用则采用真实HTTP并明确非UI验证",
+    "独立执行员工选择、签收前置依赖、合成姓名签收、HR驳回、员工重提、HR批准、日志链；记录实际阻塞与帮助，不在首轮读主持人答案",
+    "首轮后阅读主持人材料、全部候选和所需实现事实，核查条文、状态、审计、指标与边界",
+    "输出review.json、review.md和agent-rehearsal证据；保持真人观察模板空白；问题修订后按原标准复核并保留首次失败"
+  ],
+  "checks": [
+    {"id":"R01", "topic":"参与者任务中立性", "acceptance":"仅给角色、目标和必要场景；不提供菜单路径、按钮序列、正确答案、条文编号或预期状态；必要身份与合成数据说明可给，不伪装为导航发现。", "evidence":"参与者材料逐题引用与首轮操作记录", "blocking":true},
+    {"id":"R02", "topic":"主持人复核", "acceptance":"主持人可找到真实UI入口、明确成功证据和原始引用条文，核对适用条件；预期与实际不混写；找不到或条文矛盾时能记失败并转HR确认。", "evidence":"主持人说明与实际UI/HTTP/原条文对照", "blocking":true},
+    {"id":"R03", "topic":"签收可执行链", "acceptance":"指定可复现的合成员工与干净状态，依赖可完成；签收勾选及非空合成姓名后待HR；驳回理由可见、重提可行、批准完成；刷新状态保留。", "evidence":"状态前后、错误、依赖与各步骤真实响应/截图", "blocking":true},
+    {"id":"R04", "topic":"审批审计闭环", "acceptance":"日志能按同员工同任务识别首次提交、驳回、重提、批准及前后状态、时间、trace与演示角色；不将姓名输入称身份核验，不将演示HR称真实授权。", "evidence":"界面日志与API事件对照；不要求不存在的生产认证", "blocking":true},
+    {"id":"R05", "topic":"样本与分母", "acceptance":"预先区分邀请/同意/开始/实际尝试/未尝试/中断；无帮助成功与有帮助成功分开；帮助定义与次数可记；失败和中断有分母口径，角色与任务样本不混合。", "evidence":"记录字段与指标公式；人工检验零样本与一成功一中断示例", "blocking":true},
+    {"id":"R06", "topic":"空数据与效率", "acceptance":"空白真人模板不含样本或结论；零分母显示未测或不适用；不填人类耗时/满意度/ROI；AI自身时长独立标注且不可换算人类效率，成功耗时中位数保留样本数。", "evidence":"模板、汇总和报告逐项审阅", "blocking":true},
+    {"id":"R07", "topic":"构建与干扰", "acceptance":"记录ZIP和候选哈希、实际测试构建、系统/浏览器/Node、真实与应用日期、员工入职日期/阶段、初始数据/端口、参与者角色及产品/制度熟悉度、预先暴露材料、帮助和中断。", "evidence":"启动说明和执行前记录字段", "blocking":true},
+    {"id":"R08", "topic":"制度与业务目标待确认", "acceptance":"HR制度有效性、适用组织和业务目标/成功阈值明确待有权HR或业务负责人确认；技术引用正确不等同制度当前有效；不把演示目标写成已证实收益。", "evidence":"限制、待确认项与结论措辞", "blocking":true},
+    {"id":"R09", "topic":"隐私与邀请", "acceptance":"仅合成身份与场景，参与者代号记录；拒绝输入真实姓名或个人敏感信息；原始证据的访问/留存责任待安排；没有授权不对外邀请、发消息或创建Issue。", "evidence":"参与者说明、主持流程与文件内容", "blocking":true},
+    {"id":"R10", "topic":"AI与真人分离", "acceptance":"AI预走查独立文件与标签，注明已读基线及所用模式；人类观察表保持空白；AI通过不能称真人通过、可用性已验证或参与者已同意。", "evidence":"产物路径、标签和空白表", "blocking":true},
+    {"id":"R11", "topic":"Go/NoGo范围", "acceptance":"Go仅表示可安排合成数据形成性走查，受参与者与HR口径确认约束；不能表示生产上线、真实员工数据试点、真实RBAC/OA/在线模型或真实电子签章通过。", "evidence":"决策门槛、最终结论与已知限制", "blocking":true}
+  ],
+  "decision_rule": {
+    "go": "全部blocking检查满足且核心链真实可执行；真人未执行仍明确待安排；只允许合成数据形成性走查准备Go。",
+    "no_go": "任何blocking缺失、核心链不可执行或出现伪造真人/生产确认；记录具体证据与修复建议。",
+    "unverified": "缺证据记未验证，不以推测补通过；HTTP可证明接口链，但不能证明UI可发现性或真人可用性。"
+  },
+  "outputs": ["review.json", "review.md", "agent-rehearsal及实际证据；人类观察模板不填写"],
+  "freeze_policy": "本文件冻结后不因候选内容调整通过标准；若新增必要检查则独立追加版本并说明原因，保留本版本与哈希。"
+}

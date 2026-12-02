@@ -1,0 +1,17 @@
+{
+  "mode": "technical_setup",
+  "not_ui_submission": true,
+  "state": {
+    "schema_version": 1,
+    "tasks": {
+      "E001": {
+        "D1-03": {
+          "status": "completed"
+        },
+        "D1-09": {
+          "status": "pending_hr_confirmation"
+        }
+      }
+    }
+  }
+}

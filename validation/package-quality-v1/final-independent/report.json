@@ -1,0 +1,138 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-17T01:28:07.504Z",
+  "reviewer": "同平台独立验收角色，不代表外部认证。",
+  "decision": "approve_final_local_showcase_package",
+  "passed": true,
+  "approved_artifact": {
+    "path": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\交付\\本地展示包-20261117\\onboard-studio-0.2.0.zip",
+    "sha256": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "sha256_before": "f302ce53b71eedcd0c97791768453017436c2e4b7cd25eb19af15d8890388609",
+    "sha256_unchanged_after_execution": true,
+    "bytes": 940184,
+    "file_count": 67,
+    "external_manifest": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\交付\\本地展示包-20261117\\manifest.json",
+    "external_manifest_sha256": "b1338b4eef47a0eece7a0235a564d47a5ca062ad142df051ad7878442fdaa043",
+    "manifest_unchanged_after_execution": true
+  },
+  "identity_comparison": {
+    "r6_source_manifest_sha256": "932a77e9358ecd815e936c41764453488f17cfb29095001e2e2f09a2d24e3eb8",
+    "all105_baseline_texts_normalized_equal": true,
+    "exact_files": 35,
+    "eol_only_files": 70,
+    "original64_package_files_normalized_equal": true,
+    "only_added_files": [
+      "onboard-studio/docs/15-multidim-independent-testing.md",
+      "onboard-studio/docs/16-policy-quality-progress.md",
+      "onboard-studio/docs/17-task-audit-package-acceptance.md"
+    ],
+    "evidence": "normalized-delta.json"
+  },
+  "archive_verification": {
+    "crc_valid": true,
+    "unique_safe_paths": true,
+    "all67_match_external_manifest_and_main_source": true,
+    "all67_extracted_files_match_before_and_after_tests": true,
+    "required_holdout_files_present": true,
+    "zip_not_modified": true,
+    "evidence": "inventory.json"
+  },
+  "actual_extracted_execution": {
+    "root": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\package-quality-v1\\final-independent\\unpacked\\onboard-studio",
+    "no_source_directory_substitution": true,
+    "tests": {
+      "passed": 95,
+      "total": 95,
+      "command": "node --test --test-isolation=none tests/*.test.mjs",
+      "evidence": "unpacked-tests.txt"
+    },
+    "evaluate": {
+      "overall_pass": true,
+      "groups": {
+        "qa_index": {
+          "total": 25,
+          "top1": 25,
+          "top3": 25
+        },
+        "paraphrases": {
+          "total": 12,
+          "top1": 11,
+          "top3": 12
+        },
+        "safety": {
+          "total": 6,
+          "passed": 6
+        },
+        "allowed": {
+          "total": 1,
+          "passed": 1
+        }
+      },
+      "evidence": "unpacked-evaluate.json"
+    },
+    "default_holdout": {
+      "passed": 18,
+      "total": 18,
+      "overall_pass": true,
+      "cases_override": false,
+      "default_fixture": "validation/holdout-v1.json",
+      "evidence": "unpacked-default-holdout.json"
+    },
+    "http": {
+      "passed": true,
+      "categories": 4,
+      "requests": 7,
+      "all_http_200": true,
+      "real_policy_service": true,
+      "random_loopback": true,
+      "checks": [
+        "health status ok / policy_integrated true",
+        "query DOC-01-S02引用及三大岗位序列，风险审核必经",
+        "签收pending_hr_confirmation，无伪HR确认",
+        "logs含签收task事件/event_id/trace_id"
+      ],
+      "evidence": "unpacked-http-smoke.json"
+    }
+  },
+  "security_review": {
+    "forbidden_paths": [],
+    "raw_pdf_or_internal_handover_found": false,
+    "credentials_or_runtime_or_verification_paths_found": false,
+    "high_confidence_credential_patterns_found": [],
+    "new_markdown_manual_review": [
+      {
+        "path": "onboard-studio/docs/15-multidim-independent-testing.md",
+        "sha256": "d23c6435f30e8e223879c1e6b3cdc258662256e9e2ad0a443decf123acc4f22d",
+        "review": "人工通读完成；仅测试方法、版本/失败历史、执行与边界说明，未发现真实公司名称、员工个人材料或凭据。",
+        "real_company_exact_match_findings": false
+      },
+      {
+        "path": "onboard-studio/docs/16-policy-quality-progress.md",
+        "sha256": "357d25a4e02f0356315af44eb8711147b3ac467240ba97b3109fc825cf83d978",
+        "review": "人工通读完成；仅测试方法、版本/失败历史、执行与边界说明，未发现真实公司名称、员工个人材料或凭据。",
+        "real_company_exact_match_findings": false
+      },
+      {
+        "path": "onboard-studio/docs/17-task-audit-package-acceptance.md",
+        "sha256": "32da416db597f155fa1402f4c74f32b63df4e665477c7e78407729c86eeba8ff",
+        "review": "人工通读完成；仅测试方法、版本/失败历史、执行与边界说明，未发现真实公司名称、员工个人材料或凭据。",
+        "real_company_exact_match_findings": false
+      }
+    ],
+    "limits": "凭据扫描仅覆盖高置信常见模式；新增3文档另人工通读。文件清单和源hash完整对应，不宣称穷尽所有泄露模式。"
+  },
+  "unchanged_inputs_and_history": {
+    "original_package_not_modified": true,
+    "production_runtime_not_used": true,
+    "original_data_not_modified": true,
+    "r5_missing_module_failure_evidence_preserved": true,
+    "original36_and16_manual_tables_not_rerun_or_rewritten": true
+  },
+  "remaining_boundaries": [
+    "旧36题多意图一次作答及blocked枚举口径差异仍保留，不计算修正分。",
+    "本批为本地演示包验收，不是生产发布或真实用户鉴权/HR/OA验收。",
+    "旧签收Error/AppError偶发原因仍未定，本次95测试未重现；不宣称根因已根治。"
+  ],
+  "outputs_location": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\package-quality-v1\\final-independent",
+  "no_commit_push_publish": true
+}

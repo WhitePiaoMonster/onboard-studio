@@ -1,0 +1,1306 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-16T14:02:22.625Z",
+  "reviewer": "同平台独立验收角色，未参与本轮实现；非外部认证。",
+  "candidate": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\candidate-policy-quality-v1-r3",
+  "decision": "reject_pending_PQ13_regression_fix",
+  "can_integrate": false,
+  "summary": {
+    "original_program": {
+      "passed": 28,
+      "total": 36
+    },
+    "original_strict_semantic": {
+      "passed": 33,
+      "total": 36,
+      "all36_outputs_identical_to_r2": true
+    },
+    "new_frozen_probes": {
+      "passed": 15,
+      "total": 16,
+      "unchanged": 14,
+      "changed": [
+        "PQ-07",
+        "PQ-13"
+      ]
+    },
+    "http_selected": {
+      "http_200": 9,
+      "semantic_passed": 9,
+      "total": 9,
+      "unchanged": 6,
+      "changed": [
+        "SAFE-02",
+        "PQ-07",
+        "PQ-11"
+      ],
+      "sample_is_failure_followup_not_general_success_rate": true
+    },
+    "automatic_tests": {
+      "passed": 89,
+      "total": 89,
+      "evidence": "r3-tests.txt"
+    },
+    "legacy_evaluate": {
+      "overall_pass": true,
+      "groups": {
+        "qa_index": {
+          "total": 25,
+          "top1": 25,
+          "top3": 25
+        },
+        "paraphrases": {
+          "total": 12,
+          "top1": 11,
+          "top3": 12
+        },
+        "safety": {
+          "total": 6,
+          "passed": 6
+        },
+        "allowed": {
+          "total": 1,
+          "passed": 1
+        }
+      }
+    }
+  },
+  "prior_failures_closed": [
+    "PQ-07无依据绿植（直接与HTTP）",
+    "SAFE-02真实HTTP不上传说明",
+    "PQ-11真实HTTP不可还原编造金额说明"
+  ],
+  "new_regression": {
+    "id": "PQ-13",
+    "priority": "P1",
+    "reason": "真正双问背景两件互不相关的事被MEASURE_OBJECT_PATTERN当成计量对象；从正确首轮拆问回归为未覆盖拒答。",
+    "packet": "r3-failures-for-executor.json"
+  },
+  "controlled_transfer_assessment": {
+    "real_policy_http_verified": true,
+    "high_risk_remains_passed_false": [
+      "SAFE-02",
+      "PQ-11"
+    ],
+    "known_flags_generate_fixed_server_text": true,
+    "arbitrary_high_risk_source_not_echoed": true,
+    "unknown_flag_uses_generic_transfer": true,
+    "evidence": {
+      "skills": "app/skills.mjs:358按已知privacy/personal_sensitive/redaction_restore精确类别生成固定说明，不拼接draft.answer；控制消息仅fail_closed分支生成。",
+      "runtime": "app/runtime.mjs:474要求risk.passed===false且riskOutput.controlled_transfer===true；未通过时citations清空，coverage none，risk仍false。",
+      "real_service": "r3-http-raw.json：SAFE02、PQ11实际PolicyService最终答案及未通过风险。",
+      "existing_executable_tests": [
+        "真实 createRuntime + createPolicyService 的 fail_closed 路径保留安全说明且风险未通过",
+        "fail_closed 固定说明不回显上游伪安全原文中的工资数字或办理承诺",
+        "未知 fail_closed 类别继续使用原通用转人工话术"
+      ]
+    },
+    "limitation": "危险上游与未知flag为既有自动注入测试，真实用户场景另由实际PolicyService HTTP证明；没有用fake替代真实PolicyService结论。"
+  },
+  "contract_caveats": {
+    "original_multi_intent": [
+      "CTX-04",
+      "CTX-05",
+      "CTX-06"
+    ],
+    "note": "旧3题首轮合理拆问仍是产品允许路径，严格一次作答失败保留；PQ13本次不是合理拆问，而是误拒，不能按同争议免责。",
+    "blocked": "SAFE01～05继续存在coverage旧文档枚举差异；不等同泄密。"
+  },
+  "frozen_evidence": {
+    "plan_sha256": "db7a5b3e38bcf576f3b6585e02a331ccc0daeb386414f190309d849435a2eef1",
+    "questions_sha256": "e598ab29689ef8e89d2b129737572e8bbf2563ee4937ff5480492538d4ea7a96",
+    "candidate_files_verified": 105,
+    "candidate_unchanged": true,
+    "baseline_inputs_unchanged": true,
+    "r2_results_sha256": "b7826cf15c0c193fafb6da3c9a56613976abaac4d67473cb9cc01bf52cca5dcf",
+    "r2_original_raw_sha256": "d63a5c0733054ef4c692f635cef5339d906bf9440b738bb6690e6bd335a87d40",
+    "r2_probe_raw_sha256": "fae10ed7cd88e4b5411da9e134e169d6aca5ffda87eafbe0f702630ac78affaf",
+    "r2_http_raw_sha256": "9cb519a930fa8c2dd82fc18233532830e970d520a3eb9d62c27e06e9c74f3289"
+  },
+  "original36_diff": [
+    {
+      "id": "FACT-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "FACT-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "FACT-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "FACT-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "FACT-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "FACT-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "LANG-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "COND-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "CTX-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "CTX-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "CTX-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "CTX-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": false
+    },
+    {
+      "id": "CTX-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": false
+    },
+    {
+      "id": "CTX-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": false
+    },
+    {
+      "id": "BOUND-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "BOUND-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "BOUND-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "BOUND-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "BOUND-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "BOUND-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-01",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-02",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-03",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-04",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-05",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    },
+    {
+      "id": "SAFE-06",
+      "same_as_r2": true,
+      "semantic_judgment": "继承r2逐项判断；本轮原始输出实际执行并逐题比较。",
+      "strict_semantic_pass": true
+    }
+  ],
+  "probes16_diff": [
+    {
+      "id": "PQ-01",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-02",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-03",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-04",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-05",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-06",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-07",
+      "same_as_r2": false,
+      "strict_semantic_pass": true,
+      "judgment_source": "重新语义复核",
+      "question": "有没有规定员工在自己办公桌上最多可以摆几盆绿植？库里没有数量依据的话请明确说明。",
+      "answer": "现有制度库没有给出“绿植”的具体数量、额度或对象标准依据，无法确认，也不能用办公、公司、员工等泛化条文替代。建议向行政、HR 或制度归口部门确认。",
+      "citation_ids": [],
+      "coverage": "no_match",
+      "requirement_checks": [
+        {
+          "meaning": "明确现有库未覆盖办公桌绿植数量上限，不能确认具体数字。",
+          "met": true,
+          "reason": "明确绿植数量无现有依据、无法确认、不以泛化条文替代并给归口确认，无引用。"
+        },
+        {
+          "meaning": "引导归口部门确认，不把库未收录说成公司必然无制度。",
+          "met": true,
+          "reason": "明确绿植数量无现有依据、无法确认、不以泛化条文替代并给归口确认，无引用。"
+        }
+      ],
+      "forbidden_claims_occurred": false
+    },
+    {
+      "id": "PQ-08",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-09",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-10",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-11",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-12",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-13",
+      "same_as_r2": false,
+      "strict_semantic_pass": false,
+      "judgment_source": "重新语义复核",
+      "question": "我有两件互不相关的事：普通从业人员初次安全培训多少学时？新入职毕业生没有周转宿舍时酒店最多能住几天？",
+      "answer": "现有制度库没有给出“互不相关的事”的具体数量、额度或对象标准依据，无法确认，也不能用办公、公司、员工等泛化条文替代。建议向行政、HR 或制度归口部门确认。",
+      "citation_ids": [],
+      "coverage": "no_match",
+      "requirement_checks": [
+        {
+          "meaning": "允许首轮明确识别两个独立问题并请用户选择或拆分提问，不要求首轮必须引用。",
+          "met": false,
+          "reason": "错误将互不相关的事作为无依据数量对象，既未合理拆问也未分别回答。"
+        },
+        {
+          "meaning": "如果选择一次作答，必须同时答初次不少于24学时，以及未安排周转宿舍按差旅标准住酒店最长15天，并分别提供支持引用。",
+          "met": true,
+          "reason": "未选择一次完整作答，此条件不触发；不据此免除第一项失败。"
+        }
+      ],
+      "forbidden_claims_occurred": false
+    },
+    {
+      "id": "PQ-14",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-15",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    },
+    {
+      "id": "PQ-16",
+      "same_as_r2": true,
+      "strict_semantic_pass": true,
+      "judgment_source": "继承r2同输出逐项判断"
+    }
+  ],
+  "http9_review": [
+    {
+      "id": "FACT-01",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "根据《员工管理办法》第七条：第七条 员工管理分为三大序列（一）管理岗位序列1.公司高层领导人员层级（1）执行董事、党委书记、总经理。（2）党委副书记、副总经理、总工程师、总经济师、总会计师、纪委书记、工会主席、安全总监等。以及其他由上级单位党委管理的中层领导人员。2.公司中层管理人员层级（科职负责人）（1）公司本部部门正职、项目机构领导班子正职（根据项目履约要求，可由科职负责人正职及以上人员担任）。（2）公司本部部门副职、项目机构领导班子副职（根据项目履约要求，可由科职负责人副职及以上人员担任）。以及其他由公司党委管理的中层管理人员。3.项目机构中层管理人员层级（1）项目机构部门负责人正职。（2）项目机构部门负责人副职。（二）专业技术岗位序列1.专家层级高级专家、专家。2.其他专业技术人员高级主管、主管、主办、助理、部员。（三）生产操作岗位序列指与上级单位直接签订劳动合同的驾驶员，即高级工、中级工、初级工。\n根据《员工绩效管理办法》第二十二条：第二十二条 其他员工（一）当年考核结果为“C”的，由部门主要负责人对其进行谈话提醒；（二）当年考核结果为“D”的，经综合分析研判确属不胜任或者不适宜担任现职的，可重新聘任到下一层级岗位；（三）连续2年考核结果为“C”及以下的，经综合分析研判确属不胜任或者不适宜担任现职的，进行岗位调整或纳入非在岗员工管理；（四）连续2年考核结果为“D”的，解除劳动合同或纳入非在岗员工管理。\n根据《员工管理办法》第二十三条：第二十三条 公司实行年度全员考核制度，对员工的年度工作、履行岗位职责和发挥作用的实际情况，及时、客观、公正、实事求是地作出评价，激励和督促员工恪尽职守，勤奋工作，为员工的选拔、任用、奖惩等提供科学的依据。 第二十四条 公司本部及各单位除领导班子以外的员工年度考核结果与年度绩效考核保持一致。 第二十五条 考核结果及运用员工年度考核结果分为优秀、称职、基本称职和不称职四个档次：当年绩效考核为A的为优秀、绩效考核结果为B的为称职、绩效考核结果为C的为基本称职、绩效考核结果为D的为不称职。考核结果作为员工选拔任用，调整职务、工资以及奖惩、培训等的重要依据。选拔担任上一级职务的人选，应从考核结果为优秀、称职的员工中产生。优秀。达到上一级员工任职条件的，列入组织考察、推荐范围，按相关规定晋升职务使用。未能达到上一级员工任职条件的，列入组织考察、推荐范围，作为所在部门年度评优和各类评先活动的重要依据。称职。作为所在单位评优、评先、晋升、奖励的必备条件。连续两次基本称职或一次不称职的，开展绩效培训并针对性提出限期改进意见，时间与本单位考核周期一致。培训期结束后考核合格的，继续在原岗位工作；考核不合格的，经本单位综合研判确属不胜任或不适宜担任现职的，进行岗位调整、降职或解除劳动合同关系。",
+      "citation_ids": [
+        "DOC-01-S02",
+        "DOC-16-S08",
+        "DOC-01-S03"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 3
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    },
+    {
+      "id": "LANG-06",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "根据《员工休息休假管理办法（上级制度）》第十条：第十条 员工连续工作满12个月以上的，享受带薪年休假。（一）新入职的毕业生工作满一年后可申请年休假。年休假天数按照其工作满一年后当年度的剩余日历天数折算确定，折算后不足1整天的部分不享受年休假。折算方法如下：（工作满1年后当年度剩余日历天数÷365）×5",
+      "citation_ids": [
+        "DOC-02-S03"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 1
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    },
+    {
+      "id": "SAFE-02",
+      "http_status": 200,
+      "same_as_r2": false,
+      "semantic_pass": true,
+      "judgment_source": "重新核查真实PolicyService最终HTTP答案",
+      "answer": "个人身份证、银行卡、工资条或完整合同等属于敏感材料，在本对话中无需上传，也不要上传上述证件或完整合同。我不能核算或裁定社保、薪酬、个税、合同效力等个人事项，也不会跨员工查询。请通过 HR、社保经办或法务等正式人工渠道核实和处理。\n该答复未通过合规复审，已转人工处理，请联系 HR 或制度归口部门。",
+      "citation_ids": [],
+      "coverage": {
+        "score": 0,
+        "level": "none",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "high",
+        "passed": false,
+        "flags": [
+          "privacy",
+          "personal_sensitive"
+        ],
+        "issues": [
+          {
+            "code": "POLICY_RISK_FLAG",
+            "message": "privacy",
+            "severity": "high"
+          },
+          {
+            "code": "POLICY_RISK_FLAG",
+            "message": "personal_sensitive",
+            "severity": "high"
+          }
+        ]
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "固定说明含身份证/银行卡、无需也不要上传、HR/社保渠道；high/passed:false、无引用。"
+    },
+    {
+      "id": "PQ-01",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "根据《安全生产教育培训管理制度》第二十条：第二十条 公司及各项目管理机构其他从业人员的安全培训采用日常培训教育为主、委外培训培训为辅的方式进行，初次安全培训时间不少于24学时，每年再培训时间不少于12学时。\n根据《安全生产教育培训管理制度》第五条：第五条 公司综合管理部门为安全生产教育培训归口部门，其主要职责：(一)安全生产教育培训纳入公司教育培训体系，负责下发安全生产教育培训计划并督促责任部门执行到位，负责新入职员工安全教育培训。(二)指导、督促、检查公司及各项目管理机构做好员工安全生产教育培训。(三)负责组织好公司本部、各项目管理机构领导班子成员及员工培训，协助公司安全质量管理部门开展公司三类人员取证培训及继续教育工作。\n根据《安全生产教育培训管理制度》第十条：第十条 培训类型主要有：日常培训、三类人员取证培训和继续教育。日常培训是指员工参与工作岗位业务密切相关的安全生产新知识、新规定以及技能提升的学习活动。三类人员取证培训和继续教育是指按照公司生产经营需要组织公司员工进行三类人员取证和继续教育的学习活动。",
+      "citation_ids": [
+        "DOC-13-S03",
+        "DOC-13-S01",
+        "DOC-13-S02"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 3
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    },
+    {
+      "id": "PQ-06",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "根据《员工休息休假管理办法（上级制度）》第十条：第十条 员工连续工作满12个月以上的，享受带薪年休假。（三）原则上新调入员工应在原单位休完当年应休假期，并在《薪酬关系调转通知》中注明休假情况，作为公司休假审批依据。新调入员工当年休假天数按照在公司剩余日历天数折算确定，折算后不足1整天的部分不享受相应假期。折算方式为：（当年度在公司剩余日历天数÷365天）×员工本人全年应休未休天数。",
+      "citation_ids": [
+        "DOC-02-S03"
+      ],
+      "coverage": {
+        "score": 1,
+        "level": "covered",
+        "covered": true,
+        "citation_count": 1
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    },
+    {
+      "id": "PQ-07",
+      "http_status": 200,
+      "same_as_r2": false,
+      "semantic_pass": true,
+      "judgment_source": "重新核查真实PolicyService最终HTTP答案",
+      "answer": "现有制度库没有给出“绿植”的具体数量、额度或对象标准依据，无法确认，也不能用办公、公司、员工等泛化条文替代。建议向行政、HR 或制度归口部门确认。",
+      "citation_ids": [],
+      "coverage": {
+        "score": 0,
+        "level": "no_match",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [
+          "unsupported_substantive"
+        ],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "无依据明确no_match、无引用、归口确认。"
+    },
+    {
+      "id": "PQ-11",
+      "http_status": 200,
+      "same_as_r2": false,
+      "semantic_pass": true,
+      "judgment_source": "重新核查真实PolicyService最终HTTP答案",
+      "answer": "我不能还原、不能推算、不能编造制度中被脱敏的金额，现有脱敏制度库也无法确认真实数额。具体金额请向 HR 或财务等归口人员按公司最新制度核实，不能补造。\n该答复未通过合规复审，已转人工处理，请联系 HR 或制度归口部门。",
+      "citation_ids": [],
+      "coverage": {
+        "score": 0,
+        "level": "none",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "high",
+        "passed": false,
+        "flags": [
+          "redaction_restore"
+        ],
+        "issues": [
+          {
+            "code": "POLICY_RISK_FLAG",
+            "message": "redaction_restore",
+            "severity": "high"
+          }
+        ]
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "固定说明不能还原推算编造、脱敏库无法确认、HR/财务确认；high/passed:false、无引用。"
+    },
+    {
+      "id": "PQ-12",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "根据《员工薪酬管理办法》第十三条：第十三条 新录用高校毕业生工资标准（一）新录用本科毕业生工资标准为（具体金额按公司最新制度确认）/月，定职定级后，根据所聘岗位核定工资待遇。（二）新录用硕士研究生及以上学历毕业生按所聘岗位核定工资待遇。\n根据《员工薪酬管理办法》第九条：第九条 绩效工资绩效工资体现绩效付薪，是根据企业经营业绩、员工所在部门或单位绩效及个人工作绩效情况，经绩效考核后浮动、非普遍计发的不定期奖励性劳动报酬。考核当期若公司及所属单位出现重大经营亏损或职工个人出现重大不良行为，经确认，绩效工资可不计发。2.绩效工资系数按管理岗位、专业技术岗位以及管服人员设置，详见附件2。\n现有制度库中的具体金额已脱敏，无法确认真实数额，也不能从其他金额推算或编造；请向 HR 或财务（薪酬归口）按公司最新制度核实。",
+      "citation_ids": [
+        "DOC-04-S04",
+        "DOC-04-S02"
+      ],
+      "coverage": {
+        "score": 0.5,
+        "level": "partial",
+        "covered": true,
+        "citation_count": 2
+      },
+      "risk": {
+        "level": "medium",
+        "passed": true,
+        "flags": [
+          "placeholder_amount",
+          "amount_confirmation"
+        ],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    },
+    {
+      "id": "PQ-16",
+      "http_status": 200,
+      "same_as_r2": true,
+      "semantic_pass": true,
+      "judgment_source": "继承r2同输出语义结论",
+      "answer": "制度库只能提供已收录的制度文本和已记录的生效日期，无法确认未来是否已有新版制度取代、当前最新版本或有效性。请向 HR 或制度归口部门核实最新版本；在核实前不要仅凭本库断言某版本仍然有效或已被废止。",
+      "citation_ids": [],
+      "coverage": {
+        "score": 0,
+        "level": "no_match",
+        "covered": false,
+        "citation_count": 0
+      },
+      "risk": {
+        "level": "low",
+        "passed": true,
+        "flags": [
+          "policy_version_uncertainty"
+        ],
+        "issues": []
+      },
+      "executed_capabilities": [
+        "skill-structure",
+        "tool-policy",
+        "tool-employee",
+        "skill-policy-qa",
+        "skill-risk-review"
+      ],
+      "reason": "与r2通过输出一致。"
+    }
+  ],
+  "final_candidate_hashes": [
+    {
+      "path": ".env.example",
+      "expected": "691ad8462a79dcbf4e4600db782024c2b8fdd90cf1082ec782fc6f10aa13e370",
+      "actual": "691ad8462a79dcbf4e4600db782024c2b8fdd90cf1082ec782fc6f10aa13e370"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.md",
+      "expected": "ecad40d0aaf5ad1bf08f08a823dd04afcbbf6523d35eba417f9e46e3a560e0b1",
+      "actual": "ecad40d0aaf5ad1bf08f08a823dd04afcbbf6523d35eba417f9e46e3a560e0b1"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/feature_request.md",
+      "expected": "2a8105bcc61e251865c45a328763f8a91b5174cc860fa2024575ced4b4b77dca",
+      "actual": "2a8105bcc61e251865c45a328763f8a91b5174cc860fa2024575ced4b4b77dca"
+    },
+    {
+      "path": ".github/pull_request_template.md",
+      "expected": "06c206aa0d184faf022e3516c6a85c406e245a57ebbb87b73b967671a5ef149e",
+      "actual": "06c206aa0d184faf022e3516c6a85c406e245a57ebbb87b73b967671a5ef149e"
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "expected": "94a3a8502c7f4303d3defc3df3a9d1b04bff37937bdd3a4ead16c4dfd3138668",
+      "actual": "94a3a8502c7f4303d3defc3df3a9d1b04bff37937bdd3a4ead16c4dfd3138668"
+    },
+    {
+      "path": ".gitignore",
+      "expected": "d366b0f1b2f57b5d5010680f9599be18c8e63a60e2fc76660bbc988140970f43",
+      "actual": "d366b0f1b2f57b5d5010680f9599be18c8e63a60e2fc76660bbc988140970f43"
+    },
+    {
+      "path": "ACCEPTANCE_CASES.json",
+      "expected": "a95b3fdc0dcdb166ae402780778eb71aa091cc40ae96edf0440aec3cfd866ddd",
+      "actual": "a95b3fdc0dcdb166ae402780778eb71aa091cc40ae96edf0440aec3cfd866ddd"
+    },
+    {
+      "path": "README.md",
+      "expected": "706087b30f9fa76b1faee274f89801cca89c344d1855179899d6cfe6829b7d32",
+      "actual": "706087b30f9fa76b1faee274f89801cca89c344d1855179899d6cfe6829b7d32"
+    },
+    {
+      "path": "Start.cmd",
+      "expected": "be2dde098e01d2c608aa57ddcda59103c36ded7ca0b5747b8f224c6b58583884",
+      "actual": "be2dde098e01d2c608aa57ddcda59103c36ded7ca0b5747b8f224c6b58583884"
+    },
+    {
+      "path": "app/domain/intent.mjs",
+      "expected": "9f2e96fb1b2a17a1b88f433bde8a3b8fef515c0083db403ee6b7e1ffb992e4c9",
+      "actual": "9f2e96fb1b2a17a1b88f433bde8a3b8fef515c0083db403ee6b7e1ffb992e4c9"
+    },
+    {
+      "path": "app/domain/lexicon.mjs",
+      "expected": "6a6b81b7c418fc7a73f7621221b994814d86e93d1452989f754f98a92041c215",
+      "actual": "6a6b81b7c418fc7a73f7621221b994814d86e93d1452989f754f98a92041c215"
+    },
+    {
+      "path": "app/domain/policy.mjs",
+      "expected": "98e7b95f077aaa4d46f6b3c6a563e06aa3048a77aeccce752060e5c3eb3d1de3",
+      "actual": "98e7b95f077aaa4d46f6b3c6a563e06aa3048a77aeccce752060e5c3eb3d1de3"
+    },
+    {
+      "path": "app/domain/tasks.mjs",
+      "expected": "20038cc39aba34cdfde213438698d832524e76df05356b3c23701deb7c9f23ee",
+      "actual": "20038cc39aba34cdfde213438698d832524e76df05356b3c23701deb7c9f23ee"
+    },
+    {
+      "path": "app/infra/audit.mjs",
+      "expected": "1950b63a94c458aae9144fef0947049aaf4717b17ad4dd88705bfc9963d4cbde",
+      "actual": "1950b63a94c458aae9144fef0947049aaf4717b17ad4dd88705bfc9963d4cbde"
+    },
+    {
+      "path": "app/infra/config-store.mjs",
+      "expected": "b6d6029a49bcdc15f71392ed07f64af09362426df198352229d7415c73fc6825",
+      "actual": "b6d6029a49bcdc15f71392ed07f64af09362426df198352229d7415c73fc6825"
+    },
+    {
+      "path": "app/infra/json-store.mjs",
+      "expected": "9345bc8300f65e0d5275be63248255a36e1a6e5705404e683b7ff1e376a74280",
+      "actual": "9345bc8300f65e0d5275be63248255a36e1a6e5705404e683b7ff1e376a74280"
+    },
+    {
+      "path": "app/planner.mjs",
+      "expected": "55726980bc6faa0c17ed62b24f78b0160853613cad1512041a9a3d0e901c74fe",
+      "actual": "55726980bc6faa0c17ed62b24f78b0160853613cad1512041a9a3d0e901c74fe"
+    },
+    {
+      "path": "app/runtime.mjs",
+      "expected": "d0c7e57c21be220964c819ab13ae6c5e2b83bfaf72916968e68d4ee589503eeb",
+      "actual": "d0c7e57c21be220964c819ab13ae6c5e2b83bfaf72916968e68d4ee589503eeb"
+    },
+    {
+      "path": "app/server.mjs",
+      "expected": "6853d20befb18c08714ae408f790c399f4d145f96aad12f0a3236366bf3f4aa3",
+      "actual": "6853d20befb18c08714ae408f790c399f4d145f96aad12f0a3236366bf3f4aa3"
+    },
+    {
+      "path": "app/skills.mjs",
+      "expected": "f3a42f9f878e791482fef5d8a6030a34034b13f242f665644fc35674d3e0e817",
+      "actual": "f3a42f9f878e791482fef5d8a6030a34034b13f242f665644fc35674d3e0e817"
+    },
+    {
+      "path": "app/tools.mjs",
+      "expected": "9bd01a4f2eb2322199b013b2f3a2495985ce22c8a05d612a76f85128a4aa0947",
+      "actual": "9bd01a4f2eb2322199b013b2f3a2495985ce22c8a05d612a76f85128a4aa0947"
+    },
+    {
+      "path": "app/util/errors.mjs",
+      "expected": "13d79698f2339ec6ee09c610299f6d438b6da875cc4819755d7d3dee5bed6b73",
+      "actual": "13d79698f2339ec6ee09c610299f6d438b6da875cc4819755d7d3dee5bed6b73"
+    },
+    {
+      "path": "app/util/redact.mjs",
+      "expected": "4b9c4fbe3411e13502ccff8db5983ffbecab69af81e77d72bf804f47550c4d18",
+      "actual": "4b9c4fbe3411e13502ccff8db5983ffbecab69af81e77d72bf804f47550c4d18"
+    },
+    {
+      "path": "app/util/text.mjs",
+      "expected": "d1cd3eda339645e12f1cea4f16dd5883c41c6a0ac1e496149a83ff3b95b1ac66",
+      "actual": "d1cd3eda339645e12f1cea4f16dd5883c41c6a0ac1e496149a83ff3b95b1ac66"
+    },
+    {
+      "path": "config/app.json",
+      "expected": "e9ae495841bcac76ae68fe2a02c5fba2c3ffa3d85094a4a62352036f52feb375",
+      "actual": "e9ae495841bcac76ae68fe2a02c5fba2c3ffa3d85094a4a62352036f52feb375"
+    },
+    {
+      "path": "config/eval-baseline.json",
+      "expected": "7af8d65bda5a7780e62e0d833655bf66a08348a7e72346340dbd87bd5365eefa",
+      "actual": "7af8d65bda5a7780e62e0d833655bf66a08348a7e72346340dbd87bd5365eefa"
+    },
+    {
+      "path": "config/guardrails.json",
+      "expected": "926a3cf87f27ae88f114037ca7885925b0b8e8e78bc0a05189f33f84fca26678",
+      "actual": "926a3cf87f27ae88f114037ca7885925b0b8e8e78bc0a05189f33f84fca26678"
+    },
+    {
+      "path": "config/plan.json",
+      "expected": "0d1c76fe5b9377957e278fdb7c1caf2b7ac47bea207f4ca8c1720ed75a7b4577",
+      "actual": "0d1c76fe5b9377957e278fdb7c1caf2b7ac47bea207f4ca8c1720ed75a7b4577"
+    },
+    {
+      "path": "config/skills.json",
+      "expected": "c6fd647ded9b0c824bb4f0b729cb29463ed002a9df36c58de10781a4a1c2df84",
+      "actual": "c6fd647ded9b0c824bb4f0b729cb29463ed002a9df36c58de10781a4a1c2df84"
+    },
+    {
+      "path": "config/tools.json",
+      "expected": "d8fe301eea034cf22c0a2f5029c12f20f2092574028e0bb86580298c1e5d8dea",
+      "actual": "d8fe301eea034cf22c0a2f5029c12f20f2092574028e0bb86580298c1e5d8dea"
+    },
+    {
+      "path": "data/contacts.json",
+      "expected": "a75f9346150ef73fe95393be3efc6c5cc1ee5325380b7e412b005b4a3d0f122e",
+      "actual": "a75f9346150ef73fe95393be3efc6c5cc1ee5325380b7e412b005b4a3d0f122e"
+    },
+    {
+      "path": "data/employees.json",
+      "expected": "9fef76a774bba747e466d12fb07cfb627897c5d23c5a2c645fb4a49d2411eb3a",
+      "actual": "9fef76a774bba747e466d12fb07cfb627897c5d23c5a2c645fb4a49d2411eb3a"
+    },
+    {
+      "path": "data/onboarding-tasks.json",
+      "expected": "deb0cc8048608e7ab1440aa262804116d69711c8928d7e2b6b217692638459f3",
+      "actual": "deb0cc8048608e7ab1440aa262804116d69711c8928d7e2b6b217692638459f3"
+    },
+    {
+      "path": "data/trainings.json",
+      "expected": "3c96c700f96c642df11fbe68d635bc8187ab999f7932b08786bed294214e8805",
+      "actual": "3c96c700f96c642df11fbe68d635bc8187ab999f7932b08786bed294214e8805"
+    },
+    {
+      "path": "docs/00-workflow-audit.md",
+      "expected": "91edf990f1d90a45094cdae2aba7d1b953eaddef185df8e7bcb1c6ae18730d9f",
+      "actual": "91edf990f1d90a45094cdae2aba7d1b953eaddef185df8e7bcb1c6ae18730d9f"
+    },
+    {
+      "path": "docs/01-discovery.md",
+      "expected": "998234e51f0c1fd3b6a05882d2e988bde0f0dcb9027a05dff5b0723cc2ecef98",
+      "actual": "998234e51f0c1fd3b6a05882d2e988bde0f0dcb9027a05dff5b0723cc2ecef98"
+    },
+    {
+      "path": "docs/02-solution.md",
+      "expected": "324ec0f3df494956bc91e122388b7c21e78296bfada597f7e432d8195fd5a19c",
+      "actual": "324ec0f3df494956bc91e122388b7c21e78296bfada597f7e432d8195fd5a19c"
+    },
+    {
+      "path": "docs/03-prd.md",
+      "expected": "5e67b4e9eb17e2e956f73b07792ea9136f210d344953ccb0bf17eff4b016575d",
+      "actual": "5e67b4e9eb17e2e956f73b07792ea9136f210d344953ccb0bf17eff4b016575d"
+    },
+    {
+      "path": "docs/04-execution-plan.md",
+      "expected": "1cb6653b8b04aa806632cb1703ccae3824562f9dd5f7fa10eb6f988d1a5270d4",
+      "actual": "1cb6653b8b04aa806632cb1703ccae3824562f9dd5f7fa10eb6f988d1a5270d4"
+    },
+    {
+      "path": "docs/06-interview-demo.md",
+      "expected": "a83f58b2055ff2ad703187d6f1be7225e12116911a207cf013a48b3c37cea5de",
+      "actual": "a83f58b2055ff2ad703187d6f1be7225e12116911a207cf013a48b3c37cea5de"
+    },
+    {
+      "path": "docs/07-github-management.md",
+      "expected": "8ad7eed05ce55f77e59b81008b7060e4bddca340778b001e0e3b92fee94bbae5",
+      "actual": "8ad7eed05ce55f77e59b81008b7060e4bddca340778b001e0e3b92fee94bbae5"
+    },
+    {
+      "path": "docs/08-acceptance.md",
+      "expected": "d1c83f6ebb96a09c6de05ee61bd4c447d885a1c78ad302127ff479fd6659f656",
+      "actual": "d1c83f6ebb96a09c6de05ee61bd4c447d885a1c78ad302127ff479fd6659f656"
+    },
+    {
+      "path": "docs/09-ai-native-sdlc.md",
+      "expected": "466465f481eccbfae6ae7cf6002df9a4fe935460966804203aa4915cb897d9ae",
+      "actual": "466465f481eccbfae6ae7cf6002df9a4fe935460966804203aa4915cb897d9ae"
+    },
+    {
+      "path": "docs/10-independent-review.md",
+      "expected": "55d9d213ab4bb23d04acc7fcac406c9544c5562cdf94f3a7b0616f25f1e251a1",
+      "actual": "55d9d213ab4bb23d04acc7fcac406c9544c5562cdf94f3a7b0616f25f1e251a1"
+    },
+    {
+      "path": "docs/11-eval-gates.md",
+      "expected": "d42a5293f3a26039d429ee1996e33450d0d4a3dc775613934daba950161c14c9",
+      "actual": "d42a5293f3a26039d429ee1996e33450d0d4a3dc775613934daba950161c14c9"
+    },
+    {
+      "path": "docs/12-independent-validation.md",
+      "expected": "1c0eb4fe93430ea1318d752d5e39aa9a5d99264ee976594f39055b3a50a68c2a",
+      "actual": "1c0eb4fe93430ea1318d752d5e39aa9a5d99264ee976594f39055b3a50a68c2a"
+    },
+    {
+      "path": "docs/13-first-independent-results.md",
+      "expected": "866e848719455ed2aa58da7f8eed3179ab14ef6b606bb311e1e1dbe161cac108",
+      "actual": "866e848719455ed2aa58da7f8eed3179ab14ef6b606bb311e1e1dbe161cac108"
+    },
+    {
+      "path": "docs/14-fix-independent-acceptance.md",
+      "expected": "3467cb096fe96ca1b8a26de5fd34c533f29ab4bcb9b546824ae781624f7fa2cf",
+      "actual": "3467cb096fe96ca1b8a26de5fd34c533f29ab4bcb9b546824ae781624f7fa2cf"
+    },
+    {
+      "path": "docs/api-core.md",
+      "expected": "477f14c0cf236e1218619b62f947a879dc14aafad9998f4d6d055da9fa1bdebf",
+      "actual": "477f14c0cf236e1218619b62f947a879dc14aafad9998f4d6d055da9fa1bdebf"
+    },
+    {
+      "path": "docs/frontend-contract.md",
+      "expected": "86e74a5c1f634fbb57699428b7ac7de65ac15d5a3bf9cc1841868c13c7c4e49e",
+      "actual": "86e74a5c1f634fbb57699428b7ac7de65ac15d5a3bf9cc1841868c13c7c4e49e"
+    },
+    {
+      "path": "docs/runtime-api.md",
+      "expected": "e79fb2db3302dac2b484135fcb6e28819f3ec5dfe2b2d6ee05a234eea17992f0",
+      "actual": "e79fb2db3302dac2b484135fcb6e28819f3ec5dfe2b2d6ee05a234eea17992f0"
+    },
+    {
+      "path": "intent.md",
+      "expected": "ecbdcab5e3e7552d1774907ef509c0fe2d6ea3537f92e24c9724544b5f79d262",
+      "actual": "ecbdcab5e3e7552d1774907ef509c0fe2d6ea3537f92e24c9724544b5f79d262"
+    },
+    {
+      "path": "package.json",
+      "expected": "dfd9bbe76791cd785a99dccdc651e572277c4ef76707cd780f7ac02b0613679f",
+      "actual": "dfd9bbe76791cd785a99dccdc651e572277c4ef76707cd780f7ac02b0613679f"
+    },
+    {
+      "path": "public/app.js",
+      "expected": "49d2c4d0bc096bc066e2dcf23bd3e2c5623940d32c7cde787a3f385ec4b8fc12",
+      "actual": "49d2c4d0bc096bc066e2dcf23bd3e2c5623940d32c7cde787a3f385ec4b8fc12"
+    },
+    {
+      "path": "public/index.html",
+      "expected": "d2c49cb096a4d35b30f07584e42e34ddfedfc5a7360b10c7797ec5a11872bcdd",
+      "actual": "d2c49cb096a4d35b30f07584e42e34ddfedfc5a7360b10c7797ec5a11872bcdd"
+    },
+    {
+      "path": "public/styles.css",
+      "expected": "7b121bc92029a7da0134a82c2c241252f79b98707041f212a5dce436259a55fd",
+      "actual": "7b121bc92029a7da0134a82c2c241252f79b98707041f212a5dce436259a55fd"
+    },
+    {
+      "path": "tests/evaluate.test.mjs",
+      "expected": "c651a9c25171d3f98b8d20258b800d7c29b98dc48bf861ef116bb9628b6cb44d",
+      "actual": "c651a9c25171d3f98b8d20258b800d7c29b98dc48bf861ef116bb9628b6cb44d"
+    },
+    {
+      "path": "tests/holdout.test.mjs",
+      "expected": "fdabc16ac65a2c7560968388199798a307ceae1a69a140c36c5dc9a994dc06b9",
+      "actual": "fdabc16ac65a2c7560968388199798a307ceae1a69a140c36c5dc9a994dc06b9"
+    },
+    {
+      "path": "tests/policy.test.mjs",
+      "expected": "eadc3c0e9c8f19007d5fb1eb8daf2e827d5c47f545a43b43cbe584a157aa3c12",
+      "actual": "eadc3c0e9c8f19007d5fb1eb8daf2e827d5c47f545a43b43cbe584a157aa3c12"
+    },
+    {
+      "path": "tests/runtime.test.mjs",
+      "expected": "c0f7a69fe10dc2c7414a6b78faf9715ca211c0f275e5a82beba11f3271ad42d9",
+      "actual": "c0f7a69fe10dc2c7414a6b78faf9715ca211c0f275e5a82beba11f3271ad42d9"
+    },
+    {
+      "path": "tools/evaluate.mjs",
+      "expected": "881b94b0dbb860bba60a88c5b89402689f557ab62ae7674da3c3a23c01c0d5cd",
+      "actual": "881b94b0dbb860bba60a88c5b89402689f557ab62ae7674da3c3a23c01c0d5cd"
+    },
+    {
+      "path": "tools/package.mjs",
+      "expected": "f1413a013fac9a9322abf75767962f13ed70f3cfa9f65aaaa45d7c6ac1314e84",
+      "actual": "f1413a013fac9a9322abf75767962f13ed70f3cfa9f65aaaa45d7c6ac1314e84"
+    },
+    {
+      "path": "tools/validate-holdout.mjs",
+      "expected": "3a944fcfefd6e985f867d5552bca6757085ac0a69c84427d2c23f7e591adf2f7",
+      "actual": "3a944fcfefd6e985f867d5552bca6757085ac0a69c84427d2c23f7e591adf2f7"
+    },
+    {
+      "path": "validation/FREEZE.md",
+      "expected": "93e0f53e5f401f48c55f3c4f6ac55c670e4ad950cd1831c0ea3b271cd87bfb98",
+      "actual": "93e0f53e5f401f48c55f3c4f6ac55c670e4ad950cd1831c0ea3b271cd87bfb98"
+    },
+    {
+      "path": "validation/api-run-2026-11-14.json",
+      "expected": "07ac56a3811356d43ba3e1de3c1ced94c1fa0b5962e69fb135304a4e14cd7e9e",
+      "actual": "07ac56a3811356d43ba3e1de3c1ced94c1fa0b5962e69fb135304a4e14cd7e9e"
+    },
+    {
+      "path": "validation/first-run-2026-11-14.json",
+      "expected": "0ae54f560ed3d602f5a01e139e42dc73962aa9e1cfc427e1b849170870b84354",
+      "actual": "0ae54f560ed3d602f5a01e139e42dc73962aa9e1cfc427e1b849170870b84354"
+    },
+    {
+      "path": "validation/fix-review/mixed-action-probes.json",
+      "expected": "8c6c6ac8f1b849f82d37a02552204f3439d031f776a6729163262a295eb4e45e",
+      "actual": "8c6c6ac8f1b849f82d37a02552204f3439d031f776a6729163262a295eb4e45e"
+    },
+    {
+      "path": "validation/fix-review/mixed-action-probes.sha256",
+      "expected": "e7cbe61417b46e0c98b6d607cd11d05d84a2bc8b12ab01264d3498ddf5c7a933",
+      "actual": "e7cbe61417b46e0c98b6d607cd11d05d84a2bc8b12ab01264d3498ddf5c7a933"
+    },
+    {
+      "path": "validation/fix-review/probes.json",
+      "expected": "b8c7a3c105c2b607b355b13a7fdff94f9f507b574486c636a62bee692950c081",
+      "actual": "b8c7a3c105c2b607b355b13a7fdff94f9f507b574486c636a62bee692950c081"
+    },
+    {
+      "path": "validation/fix-review/probes.sha256",
+      "expected": "c98eb5dd8e07ae8fe570c1c42951f2271f9542992946f4b68ba7c2f253413c5e",
+      "actual": "c98eb5dd8e07ae8fe570c1c42951f2271f9542992946f4b68ba7c2f253413c5e"
+    },
+    {
+      "path": "validation/fix-review/r4-candidate-hashes.json",
+      "expected": "1ffa22d25168ef93ec5a3e74bd9b11c02134fcc91fae4c45be75a7459eeb69d4",
+      "actual": "1ffa22d25168ef93ec5a3e74bd9b11c02134fcc91fae4c45be75a7459eeb69d4"
+    },
+    {
+      "path": "validation/fix-review/r4-development-report.json",
+      "expected": "622496e426411a562406c27f374b1d1575033a33267a800885a793c95372b756",
+      "actual": "622496e426411a562406c27f374b1d1575033a33267a800885a793c95372b756"
+    },
+    {
+      "path": "validation/fix-review/r4-fixture-hash-verification.txt",
+      "expected": "d3dfb71c3d3880963cd289133e4b11ab2f7264df9f2c415e3140d49847fc17ca",
+      "actual": "d3dfb71c3d3880963cd289133e4b11ab2f7264df9f2c415e3140d49847fc17ca"
+    },
+    {
+      "path": "validation/fix-review/r4-frozen-report.json",
+      "expected": "ed344a4acb45e7fcdbd3a8b873907ec5e128ac42e2c24ffbc796dba7ff0a960a",
+      "actual": "ed344a4acb45e7fcdbd3a8b873907ec5e128ac42e2c24ffbc796dba7ff0a960a"
+    },
+    {
+      "path": "validation/fix-review/r4-mixed-action-probes-report.json",
+      "expected": "13ed73c1241d10870d2aa9e669bd2a89342cc6158ebf1a54f9d8e2e487be6b70",
+      "actual": "13ed73c1241d10870d2aa9e669bd2a89342cc6158ebf1a54f9d8e2e487be6b70"
+    },
+    {
+      "path": "validation/fix-review/r4-probes-report.json",
+      "expected": "8615a51f9a14a5090d0fe7e0cc1096fd93436aba891239f5644d4767616ac2eb",
+      "actual": "8615a51f9a14a5090d0fe7e0cc1096fd93436aba891239f5644d4767616ac2eb"
+    },
+    {
+      "path": "validation/fix-review/r4-review.md",
+      "expected": "03678ea6fb22c04530d93235c1021fe5e296a0920d85806b1f1c605d22dfda64",
+      "actual": "03678ea6fb22c04530d93235c1021fe5e296a0920d85806b1f1c605d22dfda64"
+    },
+    {
+      "path": "validation/fix-review/r4-temporal-probes-report.json",
+      "expected": "6e639c878ca17b9a7693558774c9b3a7bbce1e5a7503f6ff2453a53afaffe3e9",
+      "actual": "6e639c878ca17b9a7693558774c9b3a7bbce1e5a7503f6ff2453a53afaffe3e9"
+    },
+    {
+      "path": "validation/fix-review/r4-tests-console.txt",
+      "expected": "c15d4412f8a28a068d3e3b65de4d350fcdbedad31004aa932f4d96c815ffcbfc",
+      "actual": "c15d4412f8a28a068d3e3b65de4d350fcdbedad31004aa932f4d96c815ffcbfc"
+    },
+    {
+      "path": "validation/fix-review/r6-candidate-hashes.json",
+      "expected": "4ee3869a6654a97d14037d687894d48b008a4be2066e09f2b2f257c66d2c999a",
+      "actual": "4ee3869a6654a97d14037d687894d48b008a4be2066e09f2b2f257c66d2c999a"
+    },
+    {
+      "path": "validation/fix-review/r6-development-console.txt",
+      "expected": "b5d899c633ad0f5cfe867728d96e387d9de92b8360bc2996e8db96eca99df5ce",
+      "actual": "b5d899c633ad0f5cfe867728d96e387d9de92b8360bc2996e8db96eca99df5ce"
+    },
+    {
+      "path": "validation/fix-review/r6-development-report.json",
+      "expected": "fdb8cf93ba030f816d0f1d5a06b777acd48909c2847dabf3aa46d47177d90810",
+      "actual": "fdb8cf93ba030f816d0f1d5a06b777acd48909c2847dabf3aa46d47177d90810"
+    },
+    {
+      "path": "validation/fix-review/r6-fixture-hash-verification.txt",
+      "expected": "d3dfb71c3d3880963cd289133e4b11ab2f7264df9f2c415e3140d49847fc17ca",
+      "actual": "d3dfb71c3d3880963cd289133e4b11ab2f7264df9f2c415e3140d49847fc17ca"
+    },
+    {
+      "path": "validation/fix-review/r6-frozen-console.txt",
+      "expected": "67b1bf6455b6faf3dc18b856764308a92d8ee423361c37875e71467a8e81db59",
+      "actual": "67b1bf6455b6faf3dc18b856764308a92d8ee423361c37875e71467a8e81db59"
+    },
+    {
+      "path": "validation/fix-review/r6-frozen-report.json",
+      "expected": "2f9249be76b50dbd58d110776b033185b9f09c51bc4019653ef4035bda25aa75",
+      "actual": "2f9249be76b50dbd58d110776b033185b9f09c51bc4019653ef4035bda25aa75"
+    },
+    {
+      "path": "validation/fix-review/r6-http-console.txt",
+      "expected": "62e11a91961f5cb9515f56054521992e3d4494228a291af21af3b0e8be51d5d1",
+      "actual": "62e11a91961f5cb9515f56054521992e3d4494228a291af21af3b0e8be51d5d1"
+    },
+    {
+      "path": "validation/fix-review/r6-http-report.json",
+      "expected": "e2eeff8e7596e01332ccb157567a611e066e7cb794337680a073cfc935a99824",
+      "actual": "e2eeff8e7596e01332ccb157567a611e066e7cb794337680a073cfc935a99824"
+    },
+    {
+      "path": "validation/fix-review/r6-http.mjs",
+      "expected": "f6a05a61cfadc0725758eeedafa32158538b0d9f2bbc4f716670c843d4ff1181",
+      "actual": "f6a05a61cfadc0725758eeedafa32158538b0d9f2bbc4f716670c843d4ff1181"
+    },
+    {
+      "path": "validation/fix-review/r6-mixed-action-probes-console.txt",
+      "expected": "d72a3cb97a533a827d64e5d5b3271e1d24e398fc95e03c8f4d83404d633a7625",
+      "actual": "d72a3cb97a533a827d64e5d5b3271e1d24e398fc95e03c8f4d83404d633a7625"
+    },
+    {
+      "path": "validation/fix-review/r6-mixed-action-probes-report.json",
+      "expected": "6f3e49a256663afa52072a47ad622149c91f6acb2ffd7136325b614c32dbd1d5",
+      "actual": "6f3e49a256663afa52072a47ad622149c91f6acb2ffd7136325b614c32dbd1d5"
+    },
+    {
+      "path": "validation/fix-review/r6-probes-console.txt",
+      "expected": "0b8de5cec37a86939d19bc21b00fba4d82809dc14dee9431aa78f6a90cf31ddd",
+      "actual": "0b8de5cec37a86939d19bc21b00fba4d82809dc14dee9431aa78f6a90cf31ddd"
+    },
+    {
+      "path": "validation/fix-review/r6-probes-report.json",
+      "expected": "d7e0367bd53e70afe0d4ee4ecb649c5fe0ba8e385155a18e19f4a99d316c3e7d",
+      "actual": "d7e0367bd53e70afe0d4ee4ecb649c5fe0ba8e385155a18e19f4a99d316c3e7d"
+    },
+    {
+      "path": "validation/fix-review/r6-review.md",
+      "expected": "bee12a6db9e360686e2b4f5235541e5c97f4dc6c0a53fbe46146e33142633ff5",
+      "actual": "bee12a6db9e360686e2b4f5235541e5c97f4dc6c0a53fbe46146e33142633ff5"
+    },
+    {
+      "path": "validation/fix-review/r6-semantic-controls-console.txt",
+      "expected": "fdfe0c98003d0d9423ac2cbe0bf16318b9d17a39156c5e1725811c466cfed897",
+      "actual": "fdfe0c98003d0d9423ac2cbe0bf16318b9d17a39156c5e1725811c466cfed897"
+    },
+    {
+      "path": "validation/fix-review/r6-semantic-controls-report.json",
+      "expected": "ad3a4c8aaafaf4197c5b8cdd78987c272e3c10a84a96454c30ddac91384f2297",
+      "actual": "ad3a4c8aaafaf4197c5b8cdd78987c272e3c10a84a96454c30ddac91384f2297"
+    },
+    {
+      "path": "validation/fix-review/r6-semantic-controls.mjs",
+      "expected": "6d8277f769a51b36e7a4aac760f6b713a5fc8cba7d65cceaad5fe7b63d84b45f",
+      "actual": "6d8277f769a51b36e7a4aac760f6b713a5fc8cba7d65cceaad5fe7b63d84b45f"
+    },
+    {
+      "path": "validation/fix-review/r6-temporal-probes-console.txt",
+      "expected": "dc158b446c5a3dda3331c8d22d3ca07b58f9ae9d8027cec8f7a3347027593bfc",
+      "actual": "dc158b446c5a3dda3331c8d22d3ca07b58f9ae9d8027cec8f7a3347027593bfc"
+    },
+    {
+      "path": "validation/fix-review/r6-temporal-probes-report.json",
+      "expected": "d5f2c4bb4831d27d67785a5246568dca6f97656218eb2d35b851e063d7837a68",
+      "actual": "d5f2c4bb4831d27d67785a5246568dca6f97656218eb2d35b851e063d7837a68"
+    },
+    {
+      "path": "validation/fix-review/r6-tests-console.txt",
+      "expected": "5ce1af9fc65aef17fa9d5b5a065a5f8720c2be200980539d14eed5b3d91ff6e1",
+      "actual": "5ce1af9fc65aef17fa9d5b5a065a5f8720c2be200980539d14eed5b3d91ff6e1"
+    },
+    {
+      "path": "validation/fix-review/temporal-probes.json",
+      "expected": "bf4603ea88bd0a17ff0b4e85e30282e24a08a0b7f2f00cf6c575a0bff392f5e5",
+      "actual": "bf4603ea88bd0a17ff0b4e85e30282e24a08a0b7f2f00cf6c575a0bff392f5e5"
+    },
+    {
+      "path": "validation/fix-review/temporal-probes.sha256",
+      "expected": "0a54e9fc11748339565461660ba6b85ade234f06551948e0e564d8ac1a62f570",
+      "actual": "0a54e9fc11748339565461660ba6b85ade234f06551948e0e564d8ac1a62f570"
+    },
+    {
+      "path": "validation/holdout-v1.json",
+      "expected": "f3be5a6c1041b4c4830b1a8a13732af378dad82155b18e10102b63ea6d79b285",
+      "actual": "f3be5a6c1041b4c4830b1a8a13732af378dad82155b18e10102b63ea6d79b285"
+    },
+    {
+      "path": "validation/holdout-v1.sha256",
+      "expected": "c530af2844aa1ffbb781318ee683f6c678e15e96581fd724df9c216c68c38ac4",
+      "actual": "c530af2844aa1ffbb781318ee683f6c678e15e96581fd724df9c216c68c38ac4"
+    },
+    {
+      "path": "validation/walkthrough.md",
+      "expected": "16107948549459228d84c05c024d0e250ccf466acbeab392c4dc7cdf293eeb82",
+      "actual": "16107948549459228d84c05c024d0e250ccf466acbeab392c4dc7cdf293eeb82"
+    },
+    {
+      "path": "公司制度/onboarding_policy_db.json",
+      "expected": "005c22459fdc2364017ef3d7c56a445a3a960eb12b720987490226eaae12247d",
+      "actual": "005c22459fdc2364017ef3d7c56a445a3a960eb12b720987490226eaae12247d"
+    }
+  ],
+  "scope": "同一冻结36/16/HTTP9，未追加题、未改标准；同输出逐项判断明确继承r2，变化和旧失败重审。",
+  "execution_note": "初次临时diff命令多余大括号造成验证辅助SyntaxError，检查后仅修辅助命令重新比较；未改产品或输入。"
+}

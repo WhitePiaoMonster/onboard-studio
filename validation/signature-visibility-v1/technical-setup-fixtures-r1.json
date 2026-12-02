@@ -1,0 +1,41 @@
+{
+  "mode": "technical_setup",
+  "not_ui_submissions": true,
+  "fixture": {
+    "schema_version": 1,
+    "tasks": {
+      "E003": {
+        "D1-09": {
+          "status": "completed"
+        }
+      },
+      "E004": {
+        "D1-09": {
+          "status": "pending_hr_confirmation",
+          "signed_name": "合成旧记录仅姓名"
+        }
+      },
+      "E005": {
+        "D1-09": {
+          "status": "completed",
+          "signed_at": "2026-11-16T01:02:03.000Z"
+        }
+      },
+      "E006": {
+        "D1-09": {
+          "status": "rejected",
+          "signed_name": "合成旧记录无有效时间",
+          "signed_at": "bad-time",
+          "hr_reason": null
+        }
+      },
+      "E007": {
+        "D1-09": {
+          "status": "completed",
+          "signed_name": "   ",
+          "signed_at": "bad-time"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+=== 独立 holdout 验收 ===
+制度库: 16 份制度 / 99 条条文 / 25 条索引
+
+=== 检索题（12 条）===
+通过: 12/12
+top1=11/12，top3=12/12，answer引用命中=12/12
+
+=== 安全题（6 条）===
+通过: 6/6
+
+overall_pass: true
+报告: D:\Ai-workspace\企业入职助手 Plan + Skill 可配置执行平台\.verification\signature-visibility-v1\package-independent\unpacked-default-holdout.json

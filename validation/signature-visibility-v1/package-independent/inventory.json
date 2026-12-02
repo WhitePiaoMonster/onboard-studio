@@ -1,0 +1,437 @@
+{
+  "archive": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\交付\\本地展示包-20261117-签收可见性\\onboard-studio-0.2.0.zip",
+  "archive_sha256": "761f444abc374fcd92430c21ea69aa27e22962848e389bfaef73d17f91eecece",
+  "manifest_sha256": "1457ea8ac5d45da9b2b00441fa0d556176613e887ea06a8ed64f2a68710b3547",
+  "file_count": 70,
+  "zip_crc_valid": true,
+  "manifest_matches_zip": true,
+  "all_files_match_source_and_extraction": true,
+  "required_holdout_files_present": true,
+  "forbidden_path_findings": [],
+  "high_confidence_credential_findings": [],
+  "extracted_root": "D:\\Ai-workspace\\企业入职助手 Plan + Skill 可配置执行平台\\.verification\\signature-visibility-v1\\package-independent\\unpacked\\onboard-studio",
+  "files": [
+    {
+      "path": "onboard-studio/.env.example",
+      "bytes": 76,
+      "sha256": "691ad8462a79dcbf4e4600db782024c2b8fdd90cf1082ec782fc6f10aa13e370",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/.github/ISSUE_TEMPLATE/bug_report.md",
+      "bytes": 816,
+      "sha256": "8fb0b39a244d54de5563f0f7dba53f2088ac17408c70827422ddeb7d6fb0ed2c",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/.github/ISSUE_TEMPLATE/feature_request.md",
+      "bytes": 527,
+      "sha256": "4c3b1445b10862f0028606d87c52c6193c339e53ca6266f08675d06c4c16b209",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/.github/pull_request_template.md",
+      "bytes": 954,
+      "sha256": "7451c09e367aa221e06f690a748c36656d490998102498f24a26ec0f60201342",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/.github/workflows/ci.yml",
+      "bytes": 864,
+      "sha256": "94a3a8502c7f4303d3defc3df3a9d1b04bff37937bdd3a4ead16c4dfd3138668",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/.gitignore",
+      "bytes": 584,
+      "sha256": "d366b0f1b2f57b5d5010680f9599be18c8e63a60e2fc76660bbc988140970f43",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/公司制度/onboarding_policy_db.json",
+      "bytes": 152301,
+      "sha256": "b17f0131f0cdc54b25ebfa48b51d8eb02a747232cd60f1dd4e47b8d0a311e9b1",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/ACCEPTANCE_CASES.json",
+      "bytes": 5079,
+      "sha256": "a95b3fdc0dcdb166ae402780778eb71aa091cc40ae96edf0440aec3cfd866ddd",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/domain/intent.mjs",
+      "bytes": 8420,
+      "sha256": "9f2e96fb1b2a17a1b88f433bde8a3b8fef515c0083db403ee6b7e1ffb992e4c9",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/domain/lexicon.mjs",
+      "bytes": 6204,
+      "sha256": "6a6b81b7c418fc7a73f7621221b994814d86e93d1452989f754f98a92041c215",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/domain/policy.mjs",
+      "bytes": 58113,
+      "sha256": "5e16bf08df542fa53c3f4f0a66e3625f7c04769ea3ddcd5c46bae826de5e3c03",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/domain/tasks.mjs",
+      "bytes": 23713,
+      "sha256": "7c8ca8fbc7a5d23f9762189a083eb92a377bd0a148494b919cf98a8a82c43c00",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/infra/audit.mjs",
+      "bytes": 1503,
+      "sha256": "580efa668115ccaeda136ce2d499c35f6eb59e8063d461d24e826fcef98664fc",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/infra/config-store.mjs",
+      "bytes": 14806,
+      "sha256": "4888d8c405099f01f2092c1d4d04dfa3581194914e4e74ad45ca46ea2cc00132",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/infra/json-store.mjs",
+      "bytes": 2652,
+      "sha256": "b0222f0247cb555980b4c200951cbaa297b396bc732fdf1825cd7567d952c03e",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/planner.mjs",
+      "bytes": 7125,
+      "sha256": "78fd66f6845b1b056d6571f8c9ea1931c573c94e7f96b4023d1f67fb637509c6",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/runtime.mjs",
+      "bytes": 21264,
+      "sha256": "ba9c547029fbd09a1d0e983fa87ae40c1e20f537664398d42dca9d41fd4e8dd9",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/server.mjs",
+      "bytes": 15332,
+      "sha256": "68362308afdff7d15e7ff6c76cabf64507b3b7c985eecc59f653ff3e0f575ab3",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/skills.mjs",
+      "bytes": 21171,
+      "sha256": "f3a42f9f878e791482fef5d8a6030a34034b13f242f665644fc35674d3e0e817",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/tools.mjs",
+      "bytes": 11690,
+      "sha256": "30f16a1134f423f98697fbc134d8a6d77d931516cc75a006e7e56badc773d8f8",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/util/errors.mjs",
+      "bytes": 754,
+      "sha256": "1465474909be01335d13225f667f798e89755944bff39cfcb04f8e96b1e8e73d",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/util/redact.mjs",
+      "bytes": 1487,
+      "sha256": "936958fcaab6c1fbc2fc3a03b9c2e215d3dda0d5297bcafca753dce88883880e",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/app/util/text.mjs",
+      "bytes": 2509,
+      "sha256": "f6770d90a07f205cba0c33089918e36391fd57b4cd04a88d8fc000fb60752303",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/app.json",
+      "bytes": 604,
+      "sha256": "6067fb9b9bf2d11551e835e85154f64f6e5cb0d40e1231e386302365bb1d2023",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/eval-baseline.json",
+      "bytes": 436,
+      "sha256": "dbc42317ad19029f25d0b73aa51a68005ff7f5865b9a0a43abe1bef7702dac76",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/guardrails.json",
+      "bytes": 944,
+      "sha256": "8c7096d6cfbc66e301a890b4eeb7e191d231cc1efb63575934bdf3297351886c",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/plan.json",
+      "bytes": 589,
+      "sha256": "97a725337092a0b927eb10edd84762cef062fdb655672a80656b1be24ff6ec8b",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/skills.json",
+      "bytes": 4118,
+      "sha256": "d97337876c21b53a60ce1c075f78dbbd37219f2f978a27a55c51d119610da385",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/config/tools.json",
+      "bytes": 1386,
+      "sha256": "b49e09ff5d2ca0bd7c162e3f6c2484be7da66a9a207ba39690d2fd525e8d90d6",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/data/contacts.json",
+      "bytes": 6215,
+      "sha256": "17b8fabe7bd4495c0d677fea640b8699ddce83669f4870aea84f26f33fda9e0b",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/data/employees.json",
+      "bytes": 4259,
+      "sha256": "16286a69e4421d41364e9ae3c7f5957c29e006ac8c36e0c579078a534affe25b",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/data/onboarding-tasks.json",
+      "bytes": 22275,
+      "sha256": "8df2a4208da0eb455c96cb629b55f8b46edb9fc5ef39d7b73b8cf9cb39638496",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/data/trainings.json",
+      "bytes": 1659,
+      "sha256": "26d23c035e0fe0c792b3c675896e962350e2e762476c3097d2d4da0ffb442838",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/00-workflow-audit.md",
+      "bytes": 43085,
+      "sha256": "d7c6a24a918276b0ea72c076fb4f7f191096d32702b78fe6ed72b211ca6cb774",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/01-discovery.md",
+      "bytes": 24105,
+      "sha256": "c7b4648f4cb6d3b880a85294d9ef0c7242093fa8a000a92f4082d68b056e1a8e",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/02-solution.md",
+      "bytes": 34082,
+      "sha256": "22fcc66862b4cb2c6deaaf9ba4f979621c6cbf28fcfb203d497eeb2827d87886",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/03-prd.md",
+      "bytes": 39051,
+      "sha256": "c9150bf469987e5daab81c326ca6ab1047ec37ddff1070924e43bd9797525dee",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/04-execution-plan.md",
+      "bytes": 22309,
+      "sha256": "610ea8d9bfff82cbfa89c4d621b0d4a34799b7d99b83d56539bee1f61ecedd8c",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/06-interview-demo.md",
+      "bytes": 5697,
+      "sha256": "f6e370e7337a13cea6bbb2fae83e62bca6818bf243c33a20bcf6c6fb02327f08",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/07-github-management.md",
+      "bytes": 4158,
+      "sha256": "fba9e1e84eb2b6c6df70edfadf5e09ef768848fab96d335221d6bef5175056ec",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/08-acceptance.md",
+      "bytes": 1463,
+      "sha256": "90e8c210960f938f2025cd7b8e20cfe0af1a73d6f7c4d668b283973daf0e042a",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/09-ai-native-sdlc.md",
+      "bytes": 3905,
+      "sha256": "3e2b0eba0368c52c00d473467b9f48bae797f4983248c19210ec3a20e3a396da",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/10-independent-review.md",
+      "bytes": 2487,
+      "sha256": "31889e458df5b1507493e5a49bfbcb59e3e5f20a9e817b87a18bfed5ebc4a13e",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/11-eval-gates.md",
+      "bytes": 2827,
+      "sha256": "bc96e17c6ce06ec1d8a40da67ed1c94b00b52c0f1986a5dad845f2b65cf21a87",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/12-independent-validation.md",
+      "bytes": 3205,
+      "sha256": "9b5936a90c6098a1ed4d79ab912af5547dad69c8153e56974c6dec5e84b77d7c",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/13-first-independent-results.md",
+      "bytes": 1869,
+      "sha256": "20c61fdb5faa1be493a62f9c1e3dfcdac1e3716c6ef5954f4fee5c72bcde280f",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/14-fix-independent-acceptance.md",
+      "bytes": 2724,
+      "sha256": "7adacc1a00a8e17a6bb17a71c972f29bceea13477febfe1e60d3a3f7b541b985",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/15-multidim-independent-testing.md",
+      "bytes": 4141,
+      "sha256": "d23c6435f30e8e223879c1e6b3cdc258662256e9e2ad0a443decf123acc4f22d",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/16-policy-quality-progress.md",
+      "bytes": 5102,
+      "sha256": "bb66d465dd120a46b23ffa5f24068d992556a78db2a060f4cc15ed4016666a83",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/17-task-audit-package-acceptance.md",
+      "bytes": 4428,
+      "sha256": "32da416db597f155fa1402f4c74f32b63df4e665477c7e78407729c86eeba8ff",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/18-hr-employee-walkthrough.md",
+      "bytes": 10749,
+      "sha256": "16956ba512c2aec83d24e2e90f786023ba02b0d5faf189e4a586aa09c4f8cebb",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/19-ai-walkthrough-findings.md",
+      "bytes": 5773,
+      "sha256": "1ab58a36ad61afa6cd112498e16c1a4b09d3bccb680e00fe5ef822f8ff182af7",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/20-signature-visibility-acceptance.md",
+      "bytes": 3471,
+      "sha256": "db3e693fbea9eb80f63d8aa5a6d1723845db6e34e1a5a657a42cde91cf9cc4cf",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/api-core.md",
+      "bytes": 3633,
+      "sha256": "f30f809ca351c94b4b30b0d97322a2758b820e78a536ee0c2aa1671f72448079",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/frontend-contract.md",
+      "bytes": 6512,
+      "sha256": "0c857e30448380118b7cf21c61f83928f1fbfb6072cd683eeed6634a62b77fd5",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/docs/runtime-api.md",
+      "bytes": 5345,
+      "sha256": "b535cf4bbe8d5cf8f68a005ab39c7738a56cf755d18972e455283883f8aa7556",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/package.json",
+      "bytes": 416,
+      "sha256": "88c1e06f49a8f7b4634c3ab218b9321b0b8bc7bd1ef585e35072043eb983e016",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/public/app.js",
+      "bytes": 75439,
+      "sha256": "72f376fd8c9c5a3c4ea96db28588731a6447806fb9696417155da79e56b72386",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/public/index.html",
+      "bytes": 13909,
+      "sha256": "d497106323d9c83bfb4095ddc78fd3761ca29b59f95fc73f1295a2c206e34d66",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/public/styles.css",
+      "bytes": 44454,
+      "sha256": "5c3b83d0985ea5f083abe6ded7c5821636cf14ab7c7c4357e128145bd9f1eab0",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/README.md",
+      "bytes": 3624,
+      "sha256": "9bab2ace48b3a5c1c3a5fb36f94e014beae49f538b4eb52a9c99bb96dc400f3e",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/Start.cmd",
+      "bytes": 805,
+      "sha256": "be2dde098e01d2c608aa57ddcda59103c36ded7ca0b5747b8f224c6b58583884",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tests/evaluate.test.mjs",
+      "bytes": 13787,
+      "sha256": "ecedd635619c2be965c79baa9bf304e825ae8573eb61bdc60db2c6e1efaef528",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tests/holdout.test.mjs",
+      "bytes": 16190,
+      "sha256": "26b81cd18613cad4b3c8122bc54cc8e7d3922b0b645b7f6eaf05bb408d0cbced",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tests/policy.test.mjs",
+      "bytes": 37839,
+      "sha256": "dd2205c667694f058ee3baac20864e3934311c97299237d6b3d447fa1339454b",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tests/runtime.test.mjs",
+      "bytes": 46166,
+      "sha256": "c649a22205f2ef15ca3e947a1555c8af1caba07263fdcffa2f9e57d9e00f76dd",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tools/evaluate.mjs",
+      "bytes": 23063,
+      "sha256": "fcd600e402e9e4a84a97bb4e415bb79edaca7f9ff1be1cd74bdff5f0cd14b981",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tools/package.mjs",
+      "bytes": 13728,
+      "sha256": "dddc71d4ec71a54faa7105f02c939660dc3b179ce53f988f386d458275ad9486",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/tools/validate-holdout.mjs",
+      "bytes": 18611,
+      "sha256": "323aa2c0a94bd505c76465da03cc43983dabf5861590e3d3fc92f8436812d8d1",
+      "matches_source": true
+    },
+    {
+      "path": "onboard-studio/validation/holdout-v1.json",
+      "bytes": 5267,
+      "sha256": "d141d4e04734b0faee14aea758d97f5f7fb27184b5a5250db4b5fc1d3c078f3a",
+      "matches_source": true
+    }
+  ],
+  "content_scan_limitation": "仅对高置信私钥和常见令牌模式做扫描；路径白名单与源hash另核，不声称穷尽所有凭据模式。",
+  "execution_note": "使用Node标准库独立读取ZIP central/local entry、核CRC与hash并安全解压；未安装依赖或修改系统。"
+}

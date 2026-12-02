@@ -1,0 +1,13 @@
+{
+  "command": "node --input-type=module -e \"import fs from 'node:fs'; const db=JSON.parse(fs.readFileSync('公司制度/onboarding_policy_db.json','utf8')); const doc=db.documents.find(d=>d.doc_id==='DOC-02'); if(!doc) throw new Error('DOC-02 not found'); const section=doc.sections.find(s=>s.section_id==='DOC-02-S07'); if(!section) throw new Error('DOC-02-S07 not found'); console.log(JSON.stringify({doc_id:doc.doc_id,section_id:section.section_id,source_ref:section.source_ref,text:section.text},null,2));\"",
+  "mode": "read-only-document-command-check",
+  "ui_rerun": false,
+  "exit_code": 0,
+  "stdout": {
+    "doc_id": "DOC-02",
+    "section_id": "DOC-02-S07",
+    "source_ref": "第三十一条",
+    "text": "第三十一条 符合法律、法规规定生育子女的员工，在子女三周岁以内，每年享受十日的育儿假。育儿假的请休以子女周岁作为计算年度。\n第三十二条 育儿假不可叠加，如有两个以上子女同时在3周岁以内，员工每年只能享受十日的育儿假，直至最小的子女满3周岁。在同一计算年度内，育儿假可以拆分请休，但不得超过2次。\n第三十三条 其他未列明的育儿假细则按员工单位所在地政府规定执行。且在广东省、福建省或海南省工作，父母均为员工工作地省内户籍或一方为员工工作地省内户籍的夫妻，一方年满六十周岁时，员工即可享受护理假。父母患病住院治疗的，员工应提供医疗机构出具的诊断证明、住院证明等材料。护理假不可叠加，在同一计算年度内可以拆分请休，原则上不超过2次。独生子女护理假天数按员工单位所在地政府规定执行。\n第三十五条 员工为独生子女且在广东省、福建省或海南省工作，但父母双方为员工工作地省外户籍，经单位批准可参照第三十四条的规定休独生子女护理假。"
+  },
+  "stderr": ""
+}

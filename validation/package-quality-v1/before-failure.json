@@ -1,0 +1,11 @@
+{
+  "observed_by": "Codex",
+  "observation": "Actual pack and unpack test before whitelist repair",
+  "command": "node --test --test-isolation=none tests/holdout.test.mjs",
+  "exit_code": 1,
+  "error_code": "ERR_MODULE_NOT_FOUND",
+  "missing": "tools/validate-holdout.mjs",
+  "original_archive_sha256": "bf801c07fd1a0995a87166bef2af2d5fb49c4649690df2475a66dc223ae393c8",
+  "raw_archive_kept": "project root .verification/package-quality-v1/before",
+  "note": "Retrospective record of tool output, not a newly executed test"
+}
