@@ -3,6 +3,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { dirname, extname, join, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createRuntime } from './runtime.mjs';
+import { createLlmClient, llmOptionsFromEnv, readEnvFile } from './infra/llm.mjs';
 import { AppError } from './util/errors.mjs';
 import { redactValue } from './util/redact.mjs';
 
@@ -148,7 +149,8 @@ async function handleApi(req, res, url, runtime) {
       mode: runtime.mode,
       app: { name: runtime.config.app.app_name, version: runtime.config.app.version },
       policy_integrated: runtime.policyIntegrated === true,
-      offline_banner: runtime.config.app.offline_banner,
+      model: runtime.modelSummary(),
+      offline_banner: runtime.bannerText(),
       time: runtime.now().toISOString()
     });
   }
@@ -343,6 +345,7 @@ export async function createServer(options = {}) {
     rootDir,
     runtimeDir: options.runtimeDir ?? null,
     policyService: explicitPolicy ? options.policyService ?? null : null,
+    llm: options.llm ?? null,
     now: options.now
   });
   if (!explicitPolicy) {
@@ -367,7 +370,13 @@ export async function createServer(options = {}) {
 }
 
 export async function startServer(options = {}) {
-  const server = await createServer(options);
+  let llm = options.llm;
+  if (llm === undefined) {
+    const rootDir = resolve(options.rootDir ?? process.cwd());
+    readEnvFile(join(rootDir, '.env'));
+    llm = createLlmClient(llmOptionsFromEnv());
+  }
+  const server = await createServer({ ...options, llm });
   const host = options.host ?? server.runtime.config.app.host;
   const port = options.port ?? server.runtime.config.app.port;
   await new Promise((resolvePromise, reject) => {

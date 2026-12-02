@@ -6,7 +6,7 @@ import { JsonStore } from './infra/json-store.mjs';
 import { TaskService } from './domain/tasks.mjs';
 import { classifyQuestion } from './domain/intent.mjs';
 import { buildPlan, validatePlan } from './planner.mjs';
-import { executeSkill } from './skills.mjs';
+import { executeSkillWithModel, LLM_SKILL_TYPES } from './llm-skills.mjs';
 import {
   loadDomainData,
   normalizeCitations,
@@ -18,6 +18,7 @@ import { redactValue } from './util/redact.mjs';
 import { codePointLength, containsAny, normalizeText, uniqueStrings } from './util/text.mjs';
 
 const SESSION_ID = /^[A-Za-z0-9_-]{1,100}$/;
+const ONLINE_BANNER = '混合模式：在线模型仅用于问题结构化和沟通话术；制度事实、任务状态与引用仍来自本地检索和工具。';
 const CROSS_EMPLOYEE_MARKERS = ['其他员工', '别的员工', '所有员工', '全部员工', '员工名单', '批量'];
 const PERSONAL_CASE =
   /(我的|本人)[^。！？]{0,12}(体检|病历|诊断|身份证|银行卡|家庭住址|工资条|社保|公积金|薪酬明细|薪资明细)/u;
@@ -45,11 +46,12 @@ function safeApp(app) {
 }
 
 export class Runtime {
-  constructor({ rootDir, runtimeDir = null, policyService = null, now = () => new Date() }) {
+  constructor({ rootDir, runtimeDir = null, policyService = null, llm = null, now = () => new Date() }) {
     this.rootDir = rootDir;
     this.requestedRuntimeDir = runtimeDir;
     this.policyService = policyService;
     this.policyIntegrated = Boolean(policyService);
+    this.llm = llm;
     this.now = now;
     this.config = null;
     this.data = null;
@@ -85,8 +87,24 @@ export class Runtime {
       filePath: join(this.config.runtimeDir, 'audit.log'),
       now: this.now
     });
-    this.mode = this.config.app.mode || 'offline-rule';
+    this.mode = this.llm ? 'hybrid-online' : (this.config.app.mode || 'offline-rule');
     return this;
+  }
+
+  bannerText() {
+    return this.llm ? ONLINE_BANNER : this.config.app.offline_banner;
+  }
+
+  modelSummary() {
+    if (!this.llm) {
+      return { enabled: false, provider: null, name: null, skills: [...LLM_SKILL_TYPES] };
+    }
+    return {
+      enabled: true,
+      provider: this.llm.provider ?? 'openai-compatible',
+      name: this.llm.model ?? null,
+      skills: [...LLM_SKILL_TYPES]
+    };
   }
 
   policySummary() {
@@ -109,7 +127,11 @@ export class Runtime {
 
   bootstrap() {
     return {
-      app: { ...safeApp(this.config.app), mode: this.mode },
+      app: {
+        ...safeApp(this.config.app),
+        mode: this.mode,
+        offline_banner: this.bannerText()
+      },
       employees: this.data.employees.map(sanitizeEmployee),
       skills: this.config.listSkills(),
       tools: this.config.listTools(),
@@ -358,7 +380,7 @@ export class Runtime {
       return runTool(tool, context);
     }
     const skill = this.assertStepEnabled(step);
-    return executeSkill(skill, step.input ?? {}, context);
+    return executeSkillWithModel(skill, step.input ?? {}, context, { llm: this.llm });
   }
 
   async preparePlan(employee, question, classification, mode) {
@@ -564,7 +586,7 @@ export class Runtime {
         requiresCitation: false
       };
     }
-    const output = executeSkill(skill, skillInput, context);
+    const output = await executeSkillWithModel(skill, skillInput, context, { llm: this.llm });
     if (output?.error) {
       throw new AppError(400, 'SKILL_EXECUTION_INVALID', 'Skill 类型不受支持。');
     }
@@ -579,9 +601,10 @@ export async function createRuntime({
   rootDir = process.cwd(),
   runtimeDir = null,
   policyService = null,
+  llm = null,
   now = () => new Date()
 } = {}) {
-  const runtime = new Runtime({ rootDir, runtimeDir, policyService, now });
+  const runtime = new Runtime({ rootDir, runtimeDir, policyService, llm, now });
   await runtime.init();
   return runtime;
 }

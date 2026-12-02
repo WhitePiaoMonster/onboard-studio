@@ -9,7 +9,7 @@
 
 ## 策略
 
-- `mode` 固定为 `offline-rule`，不发起外部模型请求。
+- 默认 `mode` 为 `offline-rule`，不发起外部模型请求。配置 `.env` 的 `LLM_API_KEY` 后为 `hybrid-online`，仅 `structure` 与 `communication` 两类 Skill 调用模型；制度问答、任务、联系人事实与风险审核仍由本地代码、检索和 Tool 提供。模型异常一律回退本地规则。详见 [在线模型接入](22-online-model.md)。
 - 制度能力通过依赖注入：`policyService.retrieve(question,{top_k:3})` 或 `policyService.answer(question)`，输出 `{answer,citations,coverage,risk,disclaimer}` 风格对象。
 - `coverage` 实际枚举为 `covered`、`partial`、`no_match`、`blocked`。`blocked` 表示涉及个人敏感信息、劳动争议/违法判定或本地不具备真实办理能力而停止回答；拒答时 `citations` 为空，不能把它误报为已泄露或已办理。
 - 未注入或 `app/domain/policy.mjs`、`app/policy.mjs` 尚不存在时，制度调用返回受控 `503 POLICY_UNAVAILABLE`，不会创建假的 policy 模块。

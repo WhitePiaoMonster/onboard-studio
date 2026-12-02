@@ -7,7 +7,7 @@
 - Node.js 24 或更高版本。
 - 无运行时 npm 依赖，不需要执行 `npm install`。
 - 默认地址：<http://127.0.0.1:8787>。
-- 当前版本使用离线规则与检索执行。在线模型适配器待接入。
+- 默认使用离线规则与检索执行。可选接入在线模型：在根目录创建 `.env` 并填写 DeepSeek API Key 后，仅“问题结构化”和“沟通话术”走模型，制度事实仍来自本地检索；不配置则保持完全离线。
 
 ## 启动
 
@@ -22,6 +22,18 @@ npm start
 ```
 
 Windows 也可以双击 `Start.cmd`。脚本会检查 Node.js 与 `app/server.mjs`，不会自动安装程序。
+
+## 在线模型（可选）
+
+在项目根目录创建 `.env`：
+
+```env
+LLM_BASE_URL=https://api.deepseek.com
+LLM_API_KEY=你的密钥
+LLM_MODEL=deepseek-chat
+```
+
+不填密钥时自动保持 `offline-rule`。配置后 `/api/health` 会显示 `mode: "hybrid-online"` 和模型状态；模型只用于问题结构化与沟通话术，网络或格式异常会自动回退本地规则。完整说明见 [在线模型接入](docs/22-online-model.md)。
 
 ## 测试、评测与打包
 
@@ -74,6 +86,8 @@ node tools/package.mjs [outputDir]
 ## 文档
 
 - [问答边界修复与独立验收](docs/14-fix-independent-acceptance.md)
+
+- [在线模型接入](docs/22-online-model.md)
 
 - [独立验收方案](docs/12-independent-validation.md)
 - [首次独立验收结果](docs/13-first-independent-results.md)
