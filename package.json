@@ -10,7 +10,11 @@
   "scripts": {
     "start": "node app/server.mjs",
     "test": "node --test tests/*.test.mjs",
+    "test:coverage": "node tools/check-coverage.mjs",
     "eval": "node tools/evaluate.mjs",
+    "eval:model": "node tools/evaluate-model.mjs --mock",
+    "smoke:package": "node tools/smoke-package.mjs",
+    "verify": "npm test && npm run eval && node tools/validate-holdout.mjs && npm run eval:model && npm run test:coverage",
     "package": "node tools/package.mjs"
   }
 }

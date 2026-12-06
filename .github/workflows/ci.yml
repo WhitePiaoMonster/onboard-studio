@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
 
 permissions:
@@ -10,8 +10,9 @@ permissions:
 
 jobs:
   test:
-    name: Node 24 tests and eval
+    name: Node 24 tests, eval and package
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -21,22 +22,40 @@ jobs:
         with:
           node-version: "24"
 
-      - name: Run tests
-        run: npm test
+      # 连续跑两次，用于暴露间歇性失败；覆盖率步骤会再跑一次。
+      - name: Run tests twice for flakiness
+        run: |
+          npm test
+          npm test
 
-      - name: Run evaluation
-        id: eval
-        continue-on-error: true
+      - name: Run evaluation gates
         run: npm run eval
 
-      - name: Upload evaluation report
+      - name: Run holdout validation
+        run: node tools/validate-holdout.mjs
+
+      - name: Run model evaluation (mock)
+        run: npm run eval:model
+
+      - name: Check coverage thresholds
+        run: npm run test:coverage
+
+      - name: Build package
+        run: node tools/package.mjs build/package
+
+      - name: Unpack and smoke-test package
+        run: |
+          unzip -q build/package/onboard-studio-0.2.0.zip -d build/package/unpacked
+          node tools/smoke-package.mjs build/package/unpacked/onboard-studio
+
+      - name: Upload verification reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: eval-report
-          path: build/eval/report.json
+          name: verification-reports
+          path: |
+            build/eval/report.json
+            build/model-eval/report.json
+            build/model-eval/report.md
+            build/package/manifest.json
           if-no-files-found: warn
-
-      - name: Fail when evaluation gate fails
-        if: steps.eval.outcome == 'failure'
-        run: exit 1

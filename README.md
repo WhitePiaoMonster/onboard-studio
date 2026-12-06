@@ -88,6 +88,7 @@ node tools/package.mjs [outputDir]
 - [问答边界修复与独立验收](docs/14-fix-independent-acceptance.md)
 
 - [在线模型接入](docs/22-online-model.md)
+- [模型评测](docs/23-model-eval.md)
 
 - [独立验收方案](docs/12-independent-validation.md)
 - [首次独立验收结果](docs/13-first-independent-results.md)
