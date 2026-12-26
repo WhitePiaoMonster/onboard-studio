@@ -1,6 +1,6 @@
 {
   "name": "onboard-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "本地新员工入职 Agent 演示，含任务计划、制度检索与执行日志。",
   "type": "module",
@@ -15,6 +15,9 @@
     "eval:model": "node tools/evaluate-model.mjs --mock",
     "smoke:package": "node tools/smoke-package.mjs",
     "verify": "npm test && npm run eval && node tools/validate-holdout.mjs && npm run eval:model && npm run test:coverage",
+    "soak": "node tools/soak-test.mjs 10",
+    "rehearsal": "node tools/demo-rehearsal.mjs",
+    "check:assets": "node tools/check-demo-assets.mjs",
     "package": "node tools/package.mjs"
   }
 }

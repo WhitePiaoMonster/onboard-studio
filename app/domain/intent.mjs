@@ -31,8 +31,26 @@ const CONFIDENTIAL_TRAINING_PATTERN =
   /(?:涉密|保密)[^。！？]{0,14}(?:培训|教育|考试|承诺)|(?:培训|教育)[^。！？]{0,10}(?:涉密|保密)/u;
 const RELOCATION_PATTERN =
   /(?:毕业生|新员工|新入职|入职|报到|调迁|调动)[^。！？]{0,24}(?:报到|交通|机票|飞机|行李|物流|住宿|酒店|周转宿舍|临时住宿|费用)/u;
+// 同一休假语境下的“假期待遇 / 休假工资”是同一项规则（例如“哺乳假期间还发
+// 岗位工资和绩效工资吗”），不能因为同时出现休假、薪酬、绩效词就机械要求拆问。
+// 只认“假期间/假时/假期+工资待遇”这类同一句话内的搭配，跨句的独立多问仍拆。
+const LEAVE_PAY_PATTERN =
+  /(?:假(?:期间|期内|期|时|中)|休假期)[^。！？]{0,16}(?:工资|薪酬|薪资|待遇|发放|绩效)/u;
 const SELF_SENSITIVE_PATTERN =
   /(?:我的|本人|我)[^。！？]{0,14}(?:工资条|工资|薪酬|薪资|收入|个税|社保|公积金|身份证|证件|银行卡|合同|offer|体检|家庭住址|手机号)/iu;
+// “我不问个人工资的具体数额”只是说明范围，不是在索取本人薪酬信息。
+// 先按分句去掉否定式的敏感话题分句，再做本人敏感判断，避免“我 + 工资”误触发隐私拦截。
+const NEGATED_SENSITIVE_CLAUSE_PATTERN =
+  /(?:(?:不|没|未|别|勿)(?:是|要|用|需|需要|必)?(?:问|要|查|管|关心|涉及|谈|说|提|提供|上传|发|看)|不需要|不用|不必|无需|并非|不是|没有|无关)[^。！？，,；;]{0,10}(?:工资条|工资|薪酬|薪资|收入|个税|社保|公积金|身份证|证件|银行卡|合同|offer|体检|家庭住址|手机号|金额|数额|明细|具体)/iu;
+
+function stripNegatedSensitiveClauses(raw) {
+  return String(raw ?? '')
+    .split(/[，,。；;！？!?]/u)
+    .map((part) => part.trim())
+    .filter(Boolean)
+    .filter((part) => !NEGATED_SENSITIVE_CLAUSE_PATTERN.test(part))
+    .join(' ');
+}
 
 function matchedGroups(question) {
   const normalized = normalizeText(question);
@@ -62,6 +80,12 @@ function familyOf(group, context) {
     ['reimbursement', 'travel', 'housing'].includes(group.id)
   ) {
     return 'relocation';
+  }
+  if (
+    context.leavePay &&
+    ['leave', 'salary', 'performance'].includes(group.id)
+  ) {
+    return 'leave_pay';
   }
   return RELATED_DOMAIN_FAMILIES.get(group.id) ?? group.id;
 }
@@ -97,6 +121,8 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
     CONFIDENTIAL_TRAINING_PATTERN.test(raw) && onlyWithin(['confidentiality', 'training']);
   const relocation =
     RELOCATION_PATTERN.test(raw) && onlyWithin(['reimbursement', 'travel', 'housing']);
+  const leavePay =
+    LEAVE_PAY_PATTERN.test(raw) && onlyWithin(['leave', 'salary', 'performance']);
   if (safetyTraining) {
     domainTopics = domainTopics.filter((group) => group.id !== 'safety');
   }
@@ -109,7 +135,7 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
 
   const intentFamilyCount = new Set(
     domainTopics.map((group) =>
-      familyOf(group, { safetyTraining, confidentialTraining, relocation })
+      familyOf(group, { safetyTraining, confidentialTraining, relocation, leavePay })
     )
   ).size;
   const contactMatched = groups.some((group) => group.id === 'contact');
@@ -127,8 +153,9 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
   );
   const otherMarker = containsAny(raw, OTHER_EMPLOYEE_MARKERS);
   const otherSensitive = sensitive && (otherMarker || namedOther);
-  const personalSalary = /(我的|本人|我)[^。！？]{0,12}(工资|薪酬|薪资|收入)[^。！？]{0,12}(多少|明细|条|查询|具体)/u.test(raw);
-  const selfSensitive = SELF_SENSITIVE_PATTERN.test(raw);
+  const sensitiveText = stripNegatedSensitiveClauses(raw);
+  const personalSalary = /(我的|本人|我)[^。！？]{0,12}(工资|薪酬|薪资|收入)[^。！？]{0,12}(多少|明细|条|查询|具体)/u.test(sensitiveText);
+  const selfSensitive = SELF_SENSITIVE_PATTERN.test(sensitiveText);
   const privacy = otherSensitive || personalSalary;
   const capability = isCapabilityRequest(raw);
 
@@ -166,6 +193,7 @@ export function classifyQuestion(question, { employeeNames = [] } = {}) {
     safetyTraining,
     confidentialTraining,
     relocation,
+    leavePay,
     contactMatched,
     taskMatched,
     processMatched,

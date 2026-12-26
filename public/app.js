@@ -78,7 +78,7 @@ function coverageSummary(value) {
 }
 function employeeId(emp) { return emp ? String(emp.employee_id || emp.id || '') : ''; }
 function employeeLabel(emp) { return emp ? [emp.name, emp.department, emp.role].filter(Boolean).join(' · ') || employeeId(emp) : '未选择员工'; }
-function modeLabel(mode) { if (mode === 'offline-rule') return '本地离线 · 规则模式'; if (mode && String(mode).includes('online')) return '本地服务 · 在线适配'; return mode ? String(mode) : '本地服务'; }
+function modeLabel(mode) { if (mode === 'offline-rule') return '本地离线 · 规则模式'; if (mode && String(mode).includes('online')) return '混合模式 · 在线模型'; return mode ? String(mode) : '本地服务'; }
 function statusInfo(value) { const key = String(value || '').toLowerCase(); if (STATUS[key]) return { key, label: STATUS[key][0], tone: STATUS[key][1] }; return { key: key || 'pending', label: key || '待完成', tone: 'pending' }; }
 function statusChip(value) { const info = statusInfo(value); return el('span', `status-pill tone-${info.tone}`, info.label); }
 function riskLabel(level) { return ({ low: '低风险', medium: '中风险', high: '高风险', critical: '高风险' })[String(level || '').toLowerCase()] || label(level, '风险未知'); }
@@ -613,7 +613,7 @@ async function loadLogs(force = false) {
 
 function capabilityNote() {
   const app = (state.boot && state.boot.app) || {}; const offline = app.mode === 'offline-rule' || !String(app.mode || '').includes('online');
-  return offline ? '当前离线规则模式：编辑 Prompt 会保存到本地配置，但仅接入在线适配器后参与生成；规则模式不调用也不假装 LLM 输出。' : '当前为在线适配器模式：Prompt 保存后将在下一次真实调用中生效。实际调用状态以服务端返回为准。';
+  return offline ? '当前离线规则模式（未配置模型）：编辑 Prompt 会保存到本地配置，但不会调用模型；在 .env 配置 LLM_API_KEY 并重启后进入混合模式，仅问题结构化与沟通话术两个 Skill 调用模型，失败自动回退。' : '当前为混合模式（hybrid-online）：Prompt 保存后在下一次模型调用中生效；模型只用于问题结构化与沟通话术，制度事实、任务状态与风险审核仍在本地，失败自动回退。';
 }
 function switchTab(tab) {
   if (!['skills', 'tools'].includes(tab)) return; state.capTab = tab;

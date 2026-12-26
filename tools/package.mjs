@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(SCRIPT_DIR, '..');
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const ARCHIVE_NAME = `onboard-studio-${VERSION}.zip`;
 const TOP_LEVEL = 'onboard-studio';
 const REQUIRED_FILES = ['app/server.mjs', '公司制度/onboarding_policy_db.json'];
@@ -35,6 +35,10 @@ const FILE_INCLUDES = [
   'tools/model-eval-cases.json',
   'tools/package.mjs',
   'tools/validate-holdout.mjs',
+  'tools/soak-test.mjs',
+  'tools/demo-rehearsal.mjs',
+  'tools/check-demo-assets.mjs',
+  'CHANGELOG.md',
   'validation/holdout-v1.json',
   'package.json',
   'README.md',
@@ -276,7 +280,13 @@ function packageReadme(archiveHash, fileCount, generatedAt) {
 2. 解压 ZIP，进入 \`${TOP_LEVEL}/\` 目录。
 3. 运行 \`node app/server.mjs\`，或执行 \`npm start\`。
 4. 浏览器打开 <http://127.0.0.1:8787>。端口可在 config/app.json 中修改。
-5. 当前版本使用本地规则和制度检索。
+5. 默认离线规则运行；在解压目录新建 \`.env\` 填入 \`LLM_API_KEY\` 后重启可进入混合模式（模型只用于问题结构化与沟通话术，失败自动回退）。详见 docs/22-online-model.md。
+
+## 自检命令
+
+- \`node tools/demo-rehearsal.mjs\`：16 项真实 HTTP 演示彩排（临时运行目录，不改动演示状态）。
+- \`node tools/soak-test.mjs 10\`：连续 10 轮自动化测试并写出报告。
+- \`npm run verify\`：测试 → 评测 → holdout → 模型 mock 评测 → 覆盖率门槛。
 
 ## 校验
 

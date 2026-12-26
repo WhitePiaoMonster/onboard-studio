@@ -49,11 +49,22 @@ npm run package
 node tools/package.mjs [outputDir]
 ```
 
-交付包名为 `onboard-studio-0.2.0.zip`，内部顶层目录为 `onboard-studio/`，同时在输出目录写入 `manifest.json`（逐文件 SHA256 与压缩包 SHA256）和 `README-package.md`。打包脚本只收集白名单文件，拒绝软链接；缺少 `app/server.mjs` 或制度 JSON 时会直接报错，不会生成空包。
+交付包名为 `onboard-studio-0.3.0.zip`，内部顶层目录为 `onboard-studio/`，同时在输出目录写入 `manifest.json`（逐文件 SHA256 与压缩包 SHA256）和 `README-package.md`。打包脚本只收集白名单文件，拒绝软链接；缺少 `app/server.mjs` 或制度 JSON 时会直接报错，不会生成空包。
+
+## 自检命令
+
+```bat
+npm run verify                 :: 测试 → 评测 → holdout → 模型 mock 评测 → 覆盖率门槛
+node tools/soak-test.mjs 10    :: 连续 10 轮测试，报告 build/soak/report.json（npm run soak）
+node tools/demo-rehearsal.mjs  :: 16 项真实 HTTP 演示彩排（npm run rehearsal）
+node tools/check-demo-assets.mjs :: 演示截图/录屏素材检查（npm run check:assets）
+```
+
+当前基线（2026-12-20，Node v22.23.5 沙箱实测）：137 项自动化测试全部通过；eval 25/25、改写 11/12 top1 + 12/12 top3、安全 6/6、允许 1/1；holdout 18/18；模型 mock 评测 30/30；覆盖率 lines 93.57% / branches 78.1% / functions 96.7%。
 
 ## 解压运行
 
-1. 解压 `onboard-studio-0.2.0.zip`。
+1. 解压 `onboard-studio-0.3.0.zip`。
 2. 进入 `onboard-studio/`。
 3. 运行 `node app/server.mjs`，打开 <http://127.0.0.1:8787>。
 4. 无需安装依赖；如端口冲突，修改 config/app.json 的 port 后重新启动。
@@ -84,6 +95,11 @@ node tools/package.mjs [outputDir]
 2026-11-14 至 11-18 的完整验收记录（各轮独立验收报告、候选快照与运行证据）已移至工作区 `05-资料/验收记录/20261118-引用相关性/`，不随代码仓库和交付包分发。仓库只保留测试与打包需要的默认留出题。
 
 ## 文档
+
+- [更新日志](CHANGELOG.md)
+- [已知限制与缺口台账](docs/25-known-limitations.md)
+- [稳定性复验记录](docs/24-stability-soak.md)
+- [演示素材清单与检查脚本](docs/26-demo-assets.md)
 
 - [问答边界修复与独立验收](docs/14-fix-independent-acceptance.md)
 

@@ -67,7 +67,7 @@ PR 合并前至少确认：
 ## 发布与交付
 
 1. 后端集成并通过测试后，由用户批准运行 `npm run package`。
-2. 检查 `dist/onboard-studio-0.2.0.zip`、`manifest.json` 与 `README-package.md`。
+2. 检查 `dist/onboard-studio-0.3.0.zip`、`manifest.json` 与 `README-package.md`。
 3. 使用 SHA256 核对压缩包与清单。
 4. 发布、上传或分享交付包前再次取得用户确认；仓库不配置自动发布。
 

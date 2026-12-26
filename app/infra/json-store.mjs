@@ -3,6 +3,18 @@ import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { AppError } from '../util/errors.mjs';
 
+// 存储层的文件系统错误（EPERM/ENOTDIR/ENOSPC 等）是普通的 Error，不是 AppError。
+// 若让它们原样穿透，调用方拿到的 error.name 会是 'Error'，HTTP 层只能回
+// INTERNAL_ERROR，回归断言也会呈现为“期望 AppError、实际 Error”。统一包装成
+// 受控 AppError 并保留原始错误码，便于定位与重试。（2026-12-20 防御性加固：
+// 历史偶发 Error/AppError 断言失败未能在多轮复跑中重现，见 docs/24-stability-soak.md）
+function storageFailure(code, message, filePath, error) {
+  return new AppError(500, code, message, {
+    file: filePath,
+    cause: error?.code ?? error?.name ?? 'UNKNOWN'
+  });
+}
+
 export async function readJsonFile(filePath, fallback = null) {
   try {
     const raw = await readFile(filePath, 'utf8');
@@ -15,21 +27,25 @@ export async function readJsonFile(filePath, fallback = null) {
         file: filePath
       });
     }
-    throw error;
+    throw storageFailure('STATE_READ_FAILED', '读取本地数据文件失败，请稍后重试。', filePath, error);
   }
 }
 
 export async function atomicWriteJson(filePath, value) {
-  await mkdir(dirname(filePath), { recursive: true });
-  const temporaryPath = `${filePath}.${process.pid}.${Date.now()}.${randomUUID()}.tmp`;
-  const handle = await open(temporaryPath, 'w');
   try {
-    await handle.writeFile(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
-    await handle.sync();
-  } finally {
-    await handle.close();
+    await mkdir(dirname(filePath), { recursive: true });
+    const temporaryPath = `${filePath}.${process.pid}.${Date.now()}.${randomUUID()}.tmp`;
+    const handle = await open(temporaryPath, 'w');
+    try {
+      await handle.writeFile(`${JSON.stringify(value, null, 2)}\n`, 'utf8');
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+    await rename(temporaryPath, filePath);
+  } catch (error) {
+    throw storageFailure('STATE_WRITE_FAILED', '写入本地状态文件失败，请稍后重试。', filePath, error);
   }
-  await rename(temporaryPath, filePath);
 }
 
 export class JsonStore {

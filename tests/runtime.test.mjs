@@ -1133,3 +1133,38 @@ test('制度金额确认问法不被联系人路由吞掉，独立联系人查�
     contacts.plan.map((step) => step.capability_id).join(',')
   );
 });
+
+test('引用相关性 3 个已修复缺口经真实 runtime 查询：风险审核通过并带引用作答', async (t) => {
+  const { runtime } = await makeRuntime(t, { policyService: createPolicyService() });
+  const cases = [
+    {
+      question: '独生子女护理假可以在同一计算年度分三回吗？父母住院要提供什么证明？',
+      section: 'DOC-02-S07',
+      patterns: [/原则上不超过2次/u, /诊断证明/u, /住院证明/u]
+    },
+    {
+      question: '符合条件休育儿假时工资待遇按什么规则支付？我不问个人工资的具体数额。',
+      section: 'DOC-04-S06',
+      patterns: [/视同提供正常劳动支付各项工资/u]
+    },
+    {
+      question: '我问的是哺乳假，不是育儿假：哺乳假期间还发岗位工资和绩效工资吗？',
+      section: 'DOC-04-S06',
+      patterns: [/只支付保障工资/u, /不支付绩效工资/u]
+    }
+  ];
+  for (const item of cases) {
+    const result = await runtime.query('E001', item.question);
+    assert.equal(result.risk.passed, true, item.question);
+    assert.notEqual(result.coverage.level, 'blocked', item.question);
+    assert.ok(
+      result.citations.some((citation) => citation.section_id === item.section),
+      `${item.question} -> ${result.citations.map((citation) => citation.section_id).join(',')}`
+    );
+    for (const pattern of item.patterns) assert.match(result.answer, pattern, item.question);
+  }
+  // 问句里的“金额否定说明”不得触发金额确认提示。
+  const h06 = await runtime.query('E001', cases[1].question);
+  assert.equal(h06.risk.flags.includes('amount_confirmation'), false);
+  assert.doesNotMatch(h06.answer, /金额已脱敏|具体金额/u);
+});

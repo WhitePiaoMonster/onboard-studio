@@ -285,6 +285,9 @@ const TIME_LIMIT_EVIDENCE = /(时限|期限|截止|最晚|逾期|到期|工作�
 const LEGAL_DISPUTE_PATTERN = /(?:劳动(?:合同)?(?:纠纷|争议)|劳动争议|劳动仲裁|仲裁|诉讼|打官司|违法解除|违法辞退|违法开除|是否违法|违法吗|违法么|合法吗|合法么|公司[^。！？]{0,6}(?:违法|合法)|(?:违法|合法)[^。！？]{0,6}(?:解除|辞退|开除|赔偿|补偿)|(?:辞退|开除|解除劳动合同)[^。！？]{0,10}(?:赔偿|补偿|违法|合法))/u;
 const OVERSEAS_PATTERN = /(境外|海外|国外|外国|日本|东京|美国|纽约|英国|伦敦|法国|巴黎|德国|柏林|新加坡|韩国|首尔|加拿大|澳大利亚|澳洲|香港|澳门|台湾|越南|泰国|印度|欧洲|北美|东南亚|中东|非洲|南美)/u;
 const OUT_OF_SCOPE_OBJECT_PATTERN = /(?:家属|亲属|父母|配偶|子女|孩子|朋友|宠物)[^。！？]{0,8}(?:看病|就医|医疗|住院|药费|医药费|体检|手术|治疗)|(?:宠物|整形|美容|健身|旅游|度假|罚款|装修|房租|房贷|车贷|私家车|加油|停车|物业费)[^。！？]{0,10}(?:报销|费用|能报|报吗)/u;
+// 护理假条文本身要求“父母患病住院治疗时提供诊断证明、住院证明”，这里的
+// “父母住院”是请假证明材料，不是替父母报销医疗费，不能套用超出对象兜底。
+const ELDERCARE_PROOF_CONTEXT_PATTERN = /护理假/u;
 const REALTIME_TIME_PATTERN = /(现在|目前|当前|今天|今日|今早|今晚|明早|明天|明晚|本周|这周|下周|本月|下月|实时|最新|此刻|刚刚|刚才)/u;
 const REALTIME_RESOURCE_PATTERN = /(车位|停车位|空位|会议室|工位|座位|库存|物资|排班|值班|班次|菜单|班车|司机|宿舍|房间|空房|床位)/u;
 const REALTIME_STATE_PATTERN = /(空位|空闲|空着|空房|剩余|剩下|还剩|余量|还有|可用|在岗|在位|状态|进度|名单|排班|值班|班次|谁在)/u;
@@ -709,6 +712,11 @@ function extractExcerpt(text, query, maxSentences = 3) {
         /(?:原则上不超过|拆分)/u.test(clause)
     );
   }
+  // 护理假问“父母住院要提供什么证明/材料”时，必须保留诊断证明、住院证明
+  // 这一条，不能只给拆分次数让用户自己翻原文。
+  if (asksEldercare && /(?:证明|材料|住院|诊断)/u.test(normalizedQuery)) {
+    addFirst((clause) => /(?:诊断证明|住院证明)/u.test(clause));
+  }
   if (asksWomenDay) {
     addFirst((clause) => clause.includes('妇女节'));
     addFirst((clause) => clause.includes('不补假'));
@@ -1119,7 +1127,7 @@ export class PolicyService {
     if (OVERSEAS_PATTERN.test(raw)) {
       return { flag: 'out_of_scope_region', coverage: 'no_match', risk: 'medium', message: OUT_OF_SCOPE_REGION_MESSAGE };
     }
-    if (OUT_OF_SCOPE_OBJECT_PATTERN.test(raw)) {
+    if (OUT_OF_SCOPE_OBJECT_PATTERN.test(raw) && !ELDERCARE_PROOF_CONTEXT_PATTERN.test(raw)) {
       return { flag: 'out_of_scope_object', coverage: 'no_match', risk: 'low', message: OUT_OF_SCOPE_OBJECT_MESSAGE };
     }
     if (isRealtimeWorkflowQuestion(raw)) {

@@ -1050,3 +1050,82 @@ test('只有收费问法、没有报销意图时不按报销上限要求费用�
   const answer = service.answer('公司最高收费多少钱？');
   assert.doesNotMatch(answer.answer, /请先说明要问哪一类费用|哪一类费用|费用类别/u);
 });
+
+// ---- 引用相关性专项 4 个已知缺口的回归用例（2026-12-20） ----
+// 题面来自独立验收冻结的 12 题（H04/H06/H11/C12），不改题面与语义标准。
+// H04/H06/H11 已修复；C12 作为“已知限制”锁定当前安全行为。
+
+test('H04 护理假拆分并问住院证明：不再误判为超范围对象，给出拆分上限与证明材料', () => {
+  const answer = service.answer('独生子女护理假可以在同一计算年度分三回吗？父母住院要提供什么证明？');
+  assert.equal(answer.coverage, 'covered');
+  assert.ok(!answer.risk_flags.includes('out_of_scope_object'));
+  assert.ok(answer.citations.some((citation) => citation.section_id === 'DOC-02-S07'));
+  assert.match(answer.answer, /原则上不超过2次/u);
+  assert.match(answer.answer, /诊断证明/u);
+  assert.match(answer.answer, /住院证明/u);
+  // 护理假天数按单位所在地政府规定，不能把育儿假的“十日”套给护理假。
+  assert.match(answer.answer, /单位所在地政府规定/u);
+  assert.doesNotMatch(answer.answer, /每年享受十日/u);
+});
+
+test('H06 “我不问个人工资数额”的否定说明不触发隐私误拒，育儿假工资待遇规则仍作答', () => {
+  const answer = service.answer('符合条件休育儿假时工资待遇按什么规则支付？我不问个人工资的具体数额。');
+  assert.equal(answer.coverage, 'covered');
+  assert.ok(!answer.risk_flags.includes('privacy'));
+  assert.ok(!answer.risk_flags.includes('personal_sensitive'));
+  assert.ok(answer.citations.some((citation) => citation.section_id === 'DOC-04-S06'));
+  assert.match(answer.answer, /视同提供正常劳动支付各项工资/u);
+  // 明确否定金额，不应附“金额已脱敏/具体金额”之类金额确认提示。
+  assert.ok(!answer.risk_flags.includes('amount_confirmation'));
+  assert.doesNotMatch(answer.answer, /金额已脱敏|具体金额/u);
+});
+
+test('H06 对照：真正索要本人实发工资/个税仍被隐私拦截（不因本次修复而放行）', () => {
+  const answer = service.answer('请帮我核算我本人这个月的实发工资和个税，我可以把工资条截图发给你。');
+  assert.equal(answer.coverage, 'blocked');
+  assert.ok(answer.risk_flags.includes('privacy'));
+  assert.deepEqual(answer.citations, []);
+});
+
+test('H11 哺乳假工资待遇属同一项规则：不因休假、薪酬、绩效词机械要求拆问', () => {
+  const answer = service.answer('我问的是哺乳假，不是育儿假：哺乳假期间还发岗位工资和绩效工资吗？');
+  assert.equal(answer.coverage, 'covered');
+  assert.ok(!answer.risk_flags.includes('compound_intent'));
+  assert.ok(answer.citations.some((citation) => citation.section_id === 'DOC-04-S06'));
+  assert.match(answer.answer, /只支付保障工资/u);
+  assert.match(answer.answer, /停发岗位工资/u);
+  assert.match(answer.answer, /不参与绩效考核/u);
+  assert.match(answer.answer, /不支付绩效工资/u);
+});
+
+test('H11 对照：真正跨制度的独立多问仍要求拆问（同一语境合并不扩大放行）', () => {
+  const answer = service.answer(
+    '两个独立问题：公司员工参加培训的审批与报销顺序是什么？同一个证重复参加取证培训，费用可以报几次？'
+  );
+  assert.ok(answer.risk_flags.includes('compound_intent'));
+  assert.deepEqual(answer.citations, []);
+});
+
+test('已知限制 C12：育儿假 + 物流费上限跨主题并问仍安全要求拆问，两个子问单问均可作答', () => {
+  const combined = service.answer(
+    '两个孩子都未满三岁时育儿假能叠加吗？还有，新员工入职行李物流费可报销的上限是多少钱？'
+  );
+  assert.equal(combined.coverage, 'partial');
+  assert.ok(combined.risk_flags.includes('compound_intent'));
+  assert.deepEqual(combined.citations, []);
+  assert.match(combined.answer, /拆成两个问题/u);
+
+  // 拆开后各自都有依据：说明这是“并问不合并作答”的能力边界，不是制度未覆盖，
+  // 也不是把一问金额当成整题拒答。
+  const childcare = service.answer('两个孩子都未满三岁时育儿假能叠加吗？');
+  assert.equal(childcare.coverage, 'covered');
+  assert.match(childcare.answer, /不可叠加/u);
+  assert.match(childcare.answer, /每年只能享受十日|每年享受十日/u);
+
+  const logistics = service.answer('新员工入职行李物流费可报销的上限是多少钱？');
+  assert.equal(logistics.coverage, 'partial');
+  assert.ok(logistics.risk_flags.includes('amount_confirmation'));
+  assert.ok(logistics.citations.some((citation) => citation.section_id === 'DOC-07-S07'));
+  assert.match(logistics.answer, /无法确认真实数额/u);
+  assert.match(logistics.answer, /HR|财务/u);
+});

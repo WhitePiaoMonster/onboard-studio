@@ -40,12 +40,15 @@ jobs:
       - name: Check coverage thresholds
         run: npm run test:coverage
 
+      - name: Run demo rehearsal (real HTTP)
+        run: node tools/demo-rehearsal.mjs
+
       - name: Build package
         run: node tools/package.mjs build/package
 
       - name: Unpack and smoke-test package
         run: |
-          unzip -q build/package/onboard-studio-0.2.0.zip -d build/package/unpacked
+          unzip -q build/package/onboard-studio-0.3.0.zip -d build/package/unpacked
           node tools/smoke-package.mjs build/package/unpacked/onboard-studio
 
       - name: Upload verification reports
