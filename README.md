@@ -1,6 +1,16 @@
-# Onboard Studio
+# 企业入职助手 · Onboard Studio
 
 本地优先的新员工入职 Agent 演示：制度问答、入职计划、任务确认、执行追踪与日志回放，使用本地脱敏制度库与合成业务数据。
+
+> **求职作品速览**｜AI 产品经理（工程数字化方向）面试作品 · 当前版本 **0.3.0（2026-12-20）**
+>
+> **解决什么问题**：新员工入职时，制度问题要有出处、入职任务要按依赖推进、关键签收要留痕、HR 该确认的动作不能由 AI 擅自代办。这个可离线运行的本地原型把 Plan、Skill、任务状态机、制度检索和审计日志串成一条可演示的流程。
+>
+> **在线体验**：[打开作品集项目页](https://portfolio-chen-d7g9hh5dn21136a6b-1574829222.tcloudbaseapp.com/projects/onboarding.html)。也可以克隆后直接运行：零运行时依赖，只需 Node.js 24+；未配置模型时保持完全离线的规则模式。
+>
+> **本次归档验证（2026-12-26）**：**139/139** 自动化测试通过；`npm run verify` 全链路通过（eval 25/25、改写 11/12 top1 + 12/12 top3、安全 6/6、允许 1/1、holdout 18/18、模型 mock 30/30）；覆盖率 **lines 91.34% / branches 76.23% / functions 95.27%**（门槛 90/75/95）；真实 HTTP 演示彩排 **16/16**；GitHub Actions（Ubuntu + Node 24）的测试、评测、覆盖率、彩排和打包冒烟通过。
+>
+> **真实边界**：员工、联系人、任务和制度均为合成或脱敏演示数据；没有真实登录/RBAC、电子签章、OA 对接或通知能力。可选在线模型只参与“问题结构化”和“沟通话术”，制度事实、状态与风险审核仍由本地逻辑完成，失败自动回退；真实模型质量与成本尚未完成正式独立评测。完整限制见[已知限制与缺口台账](docs/25-known-limitations.md)。本仓库未附开源许可证。
 
 ## 环境
 
@@ -114,6 +124,6 @@ node tools/check-demo-assets.mjs :: 演示截图/录屏素材检查（npm run ch
 
 - [前端契约](docs/frontend-contract.md)
 - [5 分钟演示脚本](docs/06-interview-demo.md)
-- [GitHub 仓库管理方案](docs/07-github-management.md)
+- [GitHub 仓库说明](docs/07-github-management.md)
 - [集成验收与实际交付范围](docs/08-acceptance.md)
 - [评测质量门槛](docs/11-eval-gates.md)
