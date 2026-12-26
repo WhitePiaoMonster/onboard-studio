@@ -60,7 +60,7 @@ node tools/demo-rehearsal.mjs  :: 16 项真实 HTTP 演示彩排（npm run rehea
 node tools/check-demo-assets.mjs :: 演示截图/录屏素材检查（npm run check:assets）
 ```
 
-当前基线（2026-12-20，Node v22.23.5 沙箱实测）：137 项自动化测试全部通过；eval 25/25、改写 11/12 top1 + 12/12 top3、安全 6/6、允许 1/1；holdout 18/18；模型 mock 评测 30/30；覆盖率 lines 93.57% / branches 78.1% / functions 96.7%。
+当前基线（2026-12-26，Node v24.22.3，Windows）：139 项自动化测试全部通过；eval 25/25、改写 11/12 top1 + 12/12 top3、安全 6/6、允许 1/1；holdout 18/18；模型 mock 评测 30/30；覆盖率 lines 91.34% / branches 76.23% / functions 95.27%（门槛 90/75/95）；演示彩排 16/16。2026-12-20 在 Node v22.23.5 上的 137 项原始基线见 [稳定性复验记录](docs/24-stability-soak.md)。
 
 ## 解压运行
 

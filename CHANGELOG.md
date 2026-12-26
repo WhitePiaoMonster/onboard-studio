@@ -36,6 +36,12 @@
 - `node tools/demo-rehearsal.mjs`：16/16 通过。
 - 交付包 0.3.0：文件数、SHA-256 见 `02-最终交付包/manifest.json` 与 `README-package.md`。
 
+### 公开归档复验（2026-12-26）
+
+- 新增 `tests/http-edge.test.mjs`（2 项）：覆盖 OPTIONS、错用方法 405、非法 Origin/请求体、无静态资源占位页、目录索引、HEAD 与未知类型等 HTTP 边界；自动化测试 137 → **139 项**。
+- `tests/storage.test.mjs` 的读取错误用例改用跨平台一致的目录样本（Windows 对“文件路径下的子路径”返回 ENOENT，按约定是默认值，不代表读取失败）；生产代码未改。
+- Node v24.22.3（Windows）`npm run verify` 通过：139 测试、eval/holdout/模型 mock、覆盖率 lines 91.34% / branches 76.23% / functions 95.27%（门槛 90/75/95）；`node tools/demo-rehearsal.mjs` 16/16。Node 22/2026-12-20 的 137 项基线仍保留在上方验证段。
+
 ## 0.2.0 — 2026-12-06 — 可选在线模型 · 模型评测 · CI 硬化
 
 - 可选 DeepSeek 混合模式：仅 `structure` / `communication` 两个 Skill 走模型，失败自动回退本地规则（docs/22）。
